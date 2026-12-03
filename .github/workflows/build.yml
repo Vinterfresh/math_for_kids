@@ -25,6 +25,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools: 16.0
+
+      - name: Accept all SDK licenses non-interactively
+        run: |
+          yes | /usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses >/dev/null || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -53,6 +59,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          name: "Р’РµСЂСЃРёСЏ 1.${{ github.run_number }}"
-          body: "РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЃР±РѕСЂРєР° РїРѕРґРїРёСЃР°РЅРЅРѕРіРѕ APK (build #${{ github.run_number }})."
+          name: "Версия 1.${{ github.run_number }}"
+          body: "Автоматическая сборка подписанного APK (build #${{ github.run_number }})."
           files: MultiTable-v1.${{ github.run_number }}.apk
