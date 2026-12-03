@@ -48,7 +48,7 @@ fun ParentScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "РџСЂРѕРіСЂРµСЃСЃ Рё РЅР°СЃС‚СЂРѕР№РєРё РґР»СЏ СЂРѕРґРёС‚РµР»СЏ",
+                        text = "Прогресс и настройки для родителя",
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -56,7 +56,7 @@ fun ParentScreen(
                     IconButton(onClick = onBackToTraining) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "РќР°Р·Р°Рґ Рє С‚СЂРµРЅРёСЂРѕРІРєРµ"
+                            contentDescription = "Назад к тренировке"
                         )
                     }
                 },
@@ -120,15 +120,15 @@ fun ParentScreen(
             onDismissRequest = { selectedCard = null },
             title = {
                 Text(
-                    text = "РЎРІСЏР·РєР° ${card.a} Г— ${card.b} = ${card.product}",
+                    text = "Связка ${card.a} × ${card.b} = ${card.product}",
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Р’С‹Р±РµСЂРёС‚Рµ РЅРѕРІС‹Р№ СЃС‚Р°С‚СѓСЃ РґР»СЏ СЌС‚РѕР№ РєР°СЂС‚РѕС‡РєРё:")
+                    Text("Выберите новый статус для этой карточки:")
                     StatusOptionButton(
-                        label = "РЎСѓРїРµСЂРіРµСЂРѕР№ (РІС‹СѓС‡РµРЅРѕ)",
+                        label = "Супергерой (выучено)",
                         bg = StatusGreenBg,
                         text = StatusGreenText,
                         onClick = {
@@ -137,7 +137,7 @@ fun ParentScreen(
                         }
                     )
                     StatusOptionButton(
-                        label = "Р”СѓРјР°СЋ (РІ РµР¶РµРґРЅРµРІРЅРѕР№ С‚СЂРµРЅРёСЂРѕРІРєРµ)",
+                        label = "Думаю (в ежедневной тренировке)",
                         bg = StatusYellowBg,
                         text = StatusYellowText,
                         onClick = {
@@ -146,7 +146,7 @@ fun ParentScreen(
                         }
                     )
                     StatusOptionButton(
-                        label = "Р’ С„РѕРєСѓСЃРµ СЃРµР№С‡Р°СЃ (Р°РєС‚РёРІРЅРѕ СѓС‡РёРј)",
+                        label = "В фокусе сейчас (активно учим)",
                         bg = StatusBlueBg,
                         text = StatusBlueText,
                         onClick = {
@@ -155,7 +155,7 @@ fun ParentScreen(
                         }
                     )
                     StatusOptionButton(
-                        label = "РќР° СЃРєР»Р°РґРµ (РІ СЂР°Р·СЂР°Р±РѕС‚РєРµ)",
+                        label = "На складе (в разработке)",
                         bg = StatusGrayBg,
                         text = StatusGrayText,
                         onClick = {
@@ -167,7 +167,7 @@ fun ParentScreen(
             },
             confirmButton = {
                 TextButton(onClick = { selectedCard = null }) {
-                    Text("РћС‚РјРµРЅР°")
+                    Text("Отмена")
                 }
             }
         )
@@ -176,8 +176,8 @@ fun ParentScreen(
     if (showResetConfirm) {
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
-            title = { Text("РЎР±СЂРѕСЃРёС‚СЊ РІРµСЃСЊ РїСЂРѕРіСЂРµСЃСЃ?") },
-            text = { Text("Р’СЃРµ 36 РєР°СЂС‚РѕС‡РµРє РІРµСЂРЅСѓС‚СЃСЏ РІ РЅР°С‡Р°Р»СЊРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ.") },
+            title = { Text("Сбросить весь прогресс?") },
+            text = { Text("Все 36 карточек вернутся в начальное состояние.") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -186,12 +186,12 @@ fun ParentScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = ErrorAccent)
                 ) {
-                    Text("РЎР±СЂРѕСЃРёС‚СЊ")
+                    Text("Сбросить")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetConfirm = false }) {
-                    Text("РћС‚РјРµРЅР°")
+                    Text("Отмена")
                 }
             }
         )
@@ -244,7 +244,7 @@ private fun PythagorasSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "РўР°Р±Р»РёС†Р° РџРёС„Р°РіРѕСЂР° (РЅР°Р¶РјРёС‚Рµ РЅР° СЏС‡РµР№РєСѓ, С‡С‚РѕР±С‹ РёР·РјРµРЅРёС‚СЊ СЃС‚Р°С‚СѓСЃ)",
+                text = "Таблица Пифагора (нажмите на ячейку, чтобы изменить статус)",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextDark
@@ -254,15 +254,15 @@ private fun PythagorasSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                LegendChip("РЎСѓРїРµСЂРіРµСЂРѕР№: $greenCount", StatusGreenBg, StatusGreenText, Modifier.weight(1f))
-                LegendChip("Р”СѓРјР°СЋ: $yellowCount", StatusYellowBg, StatusYellowText, Modifier.weight(1f))
-                LegendChip("Р’ С„РѕРєСѓСЃРµ: $blueCount", StatusBlueBg, StatusBlueText, Modifier.weight(1f))
-                LegendChip("РЎРєР»Р°Рґ: $grayCount", StatusGrayBg, StatusGrayText, Modifier.weight(1f))
+                LegendChip("Супергерой: $greenCount", StatusGreenBg, StatusGreenText, Modifier.weight(1f))
+                LegendChip("Думаю: $yellowCount", StatusYellowBg, StatusYellowText, Modifier.weight(1f))
+                LegendChip("В фокусе: $blueCount", StatusBlueBg, StatusBlueText, Modifier.weight(1f))
+                LegendChip("Склад: $grayCount", StatusGrayBg, StatusGrayText, Modifier.weight(1f))
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    HeaderCell("Г—", Modifier.weight(1f))
+                    HeaderCell("×", Modifier.weight(1f))
                     for (col in 2..9) {
                         HeaderCell(col.toString(), Modifier.weight(1f))
                     }
@@ -367,7 +367,7 @@ private fun SettingsSection(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "РџР°СЂР°РјРµС‚СЂС‹ С‚СЂРµРЅРёСЂРѕРІРєРё",
+                text = "Параметры тренировки",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextDark
@@ -375,7 +375,7 @@ private fun SettingsSection(
 
             Column {
                 Text(
-                    text = "РџРѕСЂРѕРі В«РЎСѓРїРµСЂРіРµСЂРѕР№В» (T_fast): ${settings.tFastSec} СЃРµРє",
+                    text = "Порог «Супергерой» (T_fast): ${settings.tFastSec} сек",
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -393,7 +393,7 @@ private fun SettingsSection(
 
             Column {
                 Text(
-                    text = "РџРѕСЂРѕРі В«Р”СѓРјР°СЋВ» (T_slow): ${settings.tSlowSec} СЃРµРє",
+                    text = "Порог «Думаю» (T_slow): ${settings.tSlowSec} сек",
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -411,7 +411,7 @@ private fun SettingsSection(
 
             Column {
                 Text(
-                    text = "РљР°СЂС‚ РІ Р°РєС‚РёРІРЅРѕРј С„РѕРєСѓСЃРµ РѕРґРЅРѕРІСЂРµРјРµРЅРЅРѕ: ${settings.activeFocusSize}",
+                    text = "Карт в активном фокусе одновременно: ${settings.activeFocusSize}",
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -427,7 +427,7 @@ private fun SettingsSection(
 
             Column {
                 Text(
-                    text = "Р’РѕРїСЂРѕСЃРѕРІ РІ РѕРґРЅРѕР№ С‚СЂРµРЅРёСЂРѕРІРєРµ:",
+                    text = "Вопросов в одной тренировке:",
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -437,7 +437,7 @@ private fun SettingsSection(
                         FilterChip(
                             selected = settings.sessionLength == len,
                             onClick = { onUpdateSettings(settings.copy(sessionLength = len)) },
-                            label = { Text("$len РїСЂРёРјРµСЂРѕРІ", fontSize = 15.sp) }
+                            label = { Text("$len примеров", fontSize = 15.sp) }
                         )
                     }
                 }
@@ -450,12 +450,12 @@ private fun SettingsSection(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                     Text(
-                        text = "Р—Р°РјРµСЂСЏС‚СЊ РІСЂРµРјСЏ РїРѕ РїРµСЂРІРѕР№ С†РёС„СЂРµ",
+                        text = "Замерять время по первой цифре",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "Р¤РёРєСЃРёСЂСѓРµС‚ РІСЂРµРјСЏ СЂРµР°РєС†РёРё РїСЂРё РЅР°Р¶Р°С‚РёРё РїРµСЂРІРѕР№ С†РёС„СЂС‹ (+3 СЃРµРє РЅР° РІРІРѕРґ РІС‚РѕСЂРѕР№)",
+                        text = "Фиксирует время реакции при нажатии первой цифры (+3 сек на ввод второй)",
                         fontSize = 13.sp,
                         color = TextMuted
                     )
@@ -475,7 +475,7 @@ private fun SettingsSection(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = ErrorAccent),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("РЎР±СЂРѕСЃРёС‚СЊ РІРµСЃСЊ РїСЂРѕРіСЂРµСЃСЃ")
+                Text("Сбросить весь прогресс")
             }
         }
     }

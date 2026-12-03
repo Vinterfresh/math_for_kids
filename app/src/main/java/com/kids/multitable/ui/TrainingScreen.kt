@@ -151,13 +151,13 @@ private fun TopProgressBar(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = if (uiState.sessionCompleted) "РўСЂРµРЅРёСЂРѕРІРєР° Р·Р°РІРµСЂС€РµРЅР°!" else "Р’РѕРїСЂРѕСЃ $currentDisplay РёР· $total",
+                    text = if (uiState.sessionCompleted) "Тренировка завершена!" else "Вопрос $currentDisplay из $total",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
                 )
                 Text(
-                    text = "РЎСѓРїРµСЂРіРµСЂРѕР№: ${uiState.superheroCount}/36",
+                    text = "Супергерой: ${uiState.superheroCount}/36",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = StatusGreenText
@@ -184,7 +184,7 @@ private fun TopProgressBar(
         ) {
             Icon(
                 imageVector = Icons.Default.Settings,
-                contentDescription = "РџСЂРѕРіСЂРµСЃСЃ Рё РЅР°СЃС‚СЂРѕР№РєРё",
+                contentDescription = "Прогресс и настройки",
                 tint = TextMuted
             )
         }
@@ -252,7 +252,7 @@ private fun NormalQuestionContent(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "${question.left} Г— ${question.right}",
+            text = "${question.left} × ${question.right}",
             fontSize = 72.sp,
             fontWeight = FontWeight.ExtraBold,
             color = TextDark
@@ -312,7 +312,7 @@ private fun MemorizeContent(
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
         Text(
-            text = "Р—Р°РїРѕРјРЅРё РѕС‚РІРµС‚:",
+            text = "Запомни ответ:",
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
             color = ErrorAccent
@@ -327,14 +327,14 @@ private fun MemorizeContent(
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "${question.left} Г— ${question.right} = ${question.answer}",
+                text = "${question.left} × ${question.right} = ${question.answer}",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextDark
             )
             if (question.left != question.right) {
                 Text(
-                    text = "${question.right} Г— ${question.left} = ${question.answer}",
+                    text = "${question.right} × ${question.left} = ${question.answer}",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
@@ -360,7 +360,7 @@ private fun MemorizeContent(
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "РќР°Р±РµСЂРё ${question.answer} РЅР° РєРЅРѕРїРєР°С…, С‡С‚РѕР±С‹ РїСЂРѕРґРѕР»Р¶РёС‚СЊ:",
+                text = "Набери ${question.answer} на кнопках, чтобы продолжить:",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextMuted
@@ -416,20 +416,20 @@ private fun SessionSummaryCard(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "РћС‚Р»РёС‡РЅР°СЏ С‚СЂРµРЅРёСЂРѕРІРєР°!",
+                text = "Отличная тренировка!",
                 fontSize = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = TextDark
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "РЎ РїРµСЂРІРѕРіРѕ СЂР°Р·Р° РІРµСЂРЅРѕ: ${uiState.totalCorrectFirstTry} РёР· ${uiState.queue.size}",
+                text = "С первого раза верно: ${uiState.totalCorrectFirstTry} из ${uiState.queue.size}",
                 fontSize = 22.sp,
                 color = TextMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Р’ РєРѕСЂРѕР±РєРµ В«РЎСѓРїРµСЂРіРµСЂРѕР№В»: ${uiState.superheroCount} РёР· 36 РїСЂРёРјРµСЂРѕРІ",
+                text = "В коробке «Супергерой»: ${uiState.superheroCount} из 36 примеров",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = StatusGreenText
@@ -443,14 +443,14 @@ private fun SessionSummaryCard(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Р•С‰С‘ РѕРґРЅР° С‚СЂРµРЅРёСЂРѕРІРєР°", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Ещё одна тренировка", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
                 OutlinedButton(
                     onClick = onOpenParentScreen,
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.height(60.dp)
                 ) {
-                    Text("РўР°Р±Р»РёС†Р° РџРёС„Р°РіРѕСЂР°", fontSize = 20.sp)
+                    Text("Таблица Пифагора", fontSize = 20.sp)
                 }
             }
         }

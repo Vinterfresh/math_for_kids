@@ -74,7 +74,7 @@ fun NumericKeypad(
                         .fillMaxHeight()
                 ) {
                     Text(
-                        text = "РќРµ РїРѕРјРЅСЋ",
+                        text = "Не помню",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2
@@ -107,7 +107,7 @@ fun NumericKeypad(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Backspace,
-                    contentDescription = "РЎС‚РµСЂРµС‚СЊ",
+                    contentDescription = "Стереть",
                     modifier = Modifier.size(30.dp)
                 )
             }
