@@ -32,12 +32,14 @@ fun ParentScreen(
     settings: AppSettings,
     onUpdateSettings: (AppSettings) -> Unit,
     onChangeCardStatus: (String, BoxStatus, Boolean) -> Unit,
+    onResetBoxes: () -> Unit,
     onResetAllProgress: () -> Unit,
     onBackToTraining: () -> Unit
 ) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var selectedCard by remember { mutableStateOf<FactCard?>(null) }
+    var showResetBoxesConfirm by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
     val cardMap = remember(cards) { cards.associateBy { it.id } }
@@ -83,6 +85,7 @@ fun ParentScreen(
                 SettingsSection(
                     settings = settings,
                     onUpdateSettings = onUpdateSettings,
+                    onRequestBoxReset = { showResetBoxesConfirm = true },
                     onRequestReset = { showResetConfirm = true },
                     modifier = Modifier
                         .weight(0.9f)
@@ -108,6 +111,7 @@ fun ParentScreen(
                 SettingsSection(
                     settings = settings,
                     onUpdateSettings = onUpdateSettings,
+                    onRequestBoxReset = { showResetBoxesConfirm = true },
                     onRequestReset = { showResetConfirm = true },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -167,6 +171,32 @@ fun ParentScreen(
             },
             confirmButton = {
                 TextButton(onClick = { selectedCard = null }) {
+                    Text("Отмена")
+                }
+            }
+        )
+    }
+
+    if (showResetBoxesConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetBoxesConfirm = false },
+            title = { Text("Сбросить коробки?") },
+            text = {
+                Text("Статусы всех карточек вернутся в начальное состояние. Настройки и счётчик тренировок сохранятся.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onResetBoxes()
+                        showResetBoxesConfirm = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ErrorAccent)
+                ) {
+                    Text("Сбросить коробки")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetBoxesConfirm = false }) {
                     Text("Отмена")
                 }
             }
@@ -353,6 +383,7 @@ private fun PythagorasCell(
 private fun SettingsSection(
     settings: AppSettings,
     onUpdateSettings: (AppSettings) -> Unit,
+    onRequestBoxReset: () -> Unit,
     onRequestReset: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -469,6 +500,14 @@ private fun SettingsSection(
             }
 
             HorizontalDivider()
+
+            OutlinedButton(
+                onClick = onRequestBoxReset,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = ErrorAccent),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Сбросить коробки")
+            }
 
             OutlinedButton(
                 onClick = onRequestReset,

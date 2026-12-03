@@ -41,20 +41,25 @@ class StorageRepository(context: Context) {
     }
 
     fun createInitialState(): AppState {
-        val cards = mutableListOf<FactCard>()
+        val allCards = mutableListOf<FactCard>()
         for (a in 2..9) {
             for (b in a..9) {
-                val isEasyStart = (a == 2 && b <= 5)
-                cards.add(
-                    FactCard(
-                        a = a,
-                        b = b,
-                        status = if (isEasyStart) BoxStatus.THINKING else BoxStatus.IN_PROGRESS,
-                        inActiveFocus = false
-                    )
-                )
+                allCards.add(FactCard(a = a, b = b))
             }
         }
+
+        val thinkingIds = allCards
+            .groupBy { it.a }
+            .values
+            .map { row -> row.random() }
+            .shuffled()
+            .take(4)
+            .map { it.id }
+            .toSet()
+        val cards = allCards.map { card ->
+            card.copy(status = if (card.id in thinkingIds) BoxStatus.THINKING else BoxStatus.IN_PROGRESS)
+        }
+
         return normalizeFocus(AppState(cards = cards, settings = AppSettings()))
     }
 
@@ -70,25 +75,23 @@ class StorageRepository(context: Context) {
 
         val currentFocusCount = cards.count { it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus }
         if (currentFocusCount > targetFocus) {
-            var toRemove = currentFocusCount - targetFocus
-            for (i in cards.indices.reversed()) {
-                if (toRemove <= 0) break
-                if (cards[i].status == BoxStatus.IN_PROGRESS && cards[i].inActiveFocus) {
-                    cards[i] = cards[i].copy(inActiveFocus = false)
-                    toRemove--
+            val toRemove = currentFocusCount - targetFocus
+            cards.indices
+                .filter { cards[it].status == BoxStatus.IN_PROGRESS && cards[it].inActiveFocus }
+                .shuffled()
+                .take(toRemove)
+                .forEach { index ->
+                    cards[index] = cards[index].copy(inActiveFocus = false)
                 }
-            }
         } else if (currentFocusCount < targetFocus) {
-            var toAdd = targetFocus - currentFocusCount
-            val candidates = cards.indices
+            val toAdd = targetFocus - currentFocusCount
+            cards.indices
                 .filter { cards[it].status == BoxStatus.IN_PROGRESS && !cards[it].inActiveFocus }
-                .sortedWith(compareBy({ cards[it].a * cards[it].b }, { cards[it].a }))
-
-            for (idx in candidates) {
-                if (toAdd <= 0) break
-                cards[idx] = cards[idx].copy(inActiveFocus = true, consecutiveSuccesses = 0)
-                toAdd--
-            }
+                .shuffled()
+                .take(toAdd)
+                .forEach { index ->
+                    cards[index] = cards[index].copy(inActiveFocus = true, consecutiveSuccesses = 0)
+                }
         }
 
         return state.copy(cards = cards)

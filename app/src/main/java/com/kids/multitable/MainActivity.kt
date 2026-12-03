@@ -249,6 +249,14 @@ class MainActivity : ComponentActivity() {
                             }
                             persistState(appState.copy(cards = updatedCards))
                         },
+                        onResetBoxes = {
+                            val reset = repository.createInitialState().copy(
+                                settings = appState.settings,
+                                totalSessionsCompleted = appState.totalSessionsCompleted
+                            )
+                            persistState(reset)
+                            trainingState = createFreshTrainingState(reset)
+                        },
                         onResetAllProgress = {
                             val fresh = repository.createInitialState()
                             persistState(fresh)
