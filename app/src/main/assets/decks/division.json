@@ -1,0 +1,394 @@
+{
+    "id":  "division",
+    "keyboardType":  "NUMERIC",
+    "wrongAnswerActionId":  "REVEAL_AND_RETYPE",
+    "feedbackStrategyId":  "STATIC_TEXT",
+    "cards":  [
+                  {
+                      "front":  "4 ÷ 2",
+                      "id":  "div-4-2",
+                      "feedbackText":  "2 × 2 = 4",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "6 ÷ 2",
+                      "id":  "div-6-2",
+                      "feedbackText":  "2 × 3 = 6\n3 × 2 = 6",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "8 ÷ 2",
+                      "id":  "div-8-2",
+                      "feedbackText":  "2 × 4 = 8\n4 × 2 = 8",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "10 ÷ 2",
+                      "id":  "div-10-2",
+                      "feedbackText":  "2 × 5 = 10\n5 × 2 = 10",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "12 ÷ 2",
+                      "id":  "div-12-2",
+                      "feedbackText":  "2 × 6 = 12\n6 × 2 = 12",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "14 ÷ 2",
+                      "id":  "div-14-2",
+                      "feedbackText":  "2 × 7 = 14\n7 × 2 = 14",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "16 ÷ 2",
+                      "id":  "div-16-2",
+                      "feedbackText":  "2 × 8 = 16\n8 × 2 = 16",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "18 ÷ 2",
+                      "id":  "div-18-2",
+                      "feedbackText":  "2 × 9 = 18\n9 × 2 = 18",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "6 ÷ 3",
+                      "id":  "div-6-3",
+                      "feedbackText":  "3 × 2 = 6\n2 × 3 = 6",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "9 ÷ 3",
+                      "id":  "div-9-3",
+                      "feedbackText":  "3 × 3 = 9",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "12 ÷ 3",
+                      "id":  "div-12-3",
+                      "feedbackText":  "3 × 4 = 12\n4 × 3 = 12",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "15 ÷ 3",
+                      "id":  "div-15-3",
+                      "feedbackText":  "3 × 5 = 15\n5 × 3 = 15",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "18 ÷ 3",
+                      "id":  "div-18-3",
+                      "feedbackText":  "3 × 6 = 18\n6 × 3 = 18",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "21 ÷ 3",
+                      "id":  "div-21-3",
+                      "feedbackText":  "3 × 7 = 21\n7 × 3 = 21",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "24 ÷ 3",
+                      "id":  "div-24-3",
+                      "feedbackText":  "3 × 8 = 24\n8 × 3 = 24",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "27 ÷ 3",
+                      "id":  "div-27-3",
+                      "feedbackText":  "3 × 9 = 27\n9 × 3 = 27",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "8 ÷ 4",
+                      "id":  "div-8-4",
+                      "feedbackText":  "4 × 2 = 8\n2 × 4 = 8",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "12 ÷ 4",
+                      "id":  "div-12-4",
+                      "feedbackText":  "4 × 3 = 12\n3 × 4 = 12",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "16 ÷ 4",
+                      "id":  "div-16-4",
+                      "feedbackText":  "4 × 4 = 16",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "20 ÷ 4",
+                      "id":  "div-20-4",
+                      "feedbackText":  "4 × 5 = 20\n5 × 4 = 20",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "24 ÷ 4",
+                      "id":  "div-24-4",
+                      "feedbackText":  "4 × 6 = 24\n6 × 4 = 24",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "28 ÷ 4",
+                      "id":  "div-28-4",
+                      "feedbackText":  "4 × 7 = 28\n7 × 4 = 28",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "32 ÷ 4",
+                      "id":  "div-32-4",
+                      "feedbackText":  "4 × 8 = 32\n8 × 4 = 32",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "36 ÷ 4",
+                      "id":  "div-36-4",
+                      "feedbackText":  "4 × 9 = 36\n9 × 4 = 36",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "10 ÷ 5",
+                      "id":  "div-10-5",
+                      "feedbackText":  "5 × 2 = 10\n2 × 5 = 10",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "15 ÷ 5",
+                      "id":  "div-15-5",
+                      "feedbackText":  "5 × 3 = 15\n3 × 5 = 15",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "20 ÷ 5",
+                      "id":  "div-20-5",
+                      "feedbackText":  "5 × 4 = 20\n4 × 5 = 20",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "25 ÷ 5",
+                      "id":  "div-25-5",
+                      "feedbackText":  "5 × 5 = 25",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "30 ÷ 5",
+                      "id":  "div-30-5",
+                      "feedbackText":  "5 × 6 = 30\n6 × 5 = 30",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "35 ÷ 5",
+                      "id":  "div-35-5",
+                      "feedbackText":  "5 × 7 = 35\n7 × 5 = 35",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "40 ÷ 5",
+                      "id":  "div-40-5",
+                      "feedbackText":  "5 × 8 = 40\n8 × 5 = 40",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "45 ÷ 5",
+                      "id":  "div-45-5",
+                      "feedbackText":  "5 × 9 = 45\n9 × 5 = 45",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "12 ÷ 6",
+                      "id":  "div-12-6",
+                      "feedbackText":  "6 × 2 = 12\n2 × 6 = 12",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "18 ÷ 6",
+                      "id":  "div-18-6",
+                      "feedbackText":  "6 × 3 = 18\n3 × 6 = 18",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "24 ÷ 6",
+                      "id":  "div-24-6",
+                      "feedbackText":  "6 × 4 = 24\n4 × 6 = 24",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "30 ÷ 6",
+                      "id":  "div-30-6",
+                      "feedbackText":  "6 × 5 = 30\n5 × 6 = 30",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "36 ÷ 6",
+                      "id":  "div-36-6",
+                      "feedbackText":  "6 × 6 = 36",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "42 ÷ 6",
+                      "id":  "div-42-6",
+                      "feedbackText":  "6 × 7 = 42\n7 × 6 = 42",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "48 ÷ 6",
+                      "id":  "div-48-6",
+                      "feedbackText":  "6 × 8 = 48\n8 × 6 = 48",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "54 ÷ 6",
+                      "id":  "div-54-6",
+                      "feedbackText":  "6 × 9 = 54\n9 × 6 = 54",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "14 ÷ 7",
+                      "id":  "div-14-7",
+                      "feedbackText":  "7 × 2 = 14\n2 × 7 = 14",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "21 ÷ 7",
+                      "id":  "div-21-7",
+                      "feedbackText":  "7 × 3 = 21\n3 × 7 = 21",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "28 ÷ 7",
+                      "id":  "div-28-7",
+                      "feedbackText":  "7 × 4 = 28\n4 × 7 = 28",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "35 ÷ 7",
+                      "id":  "div-35-7",
+                      "feedbackText":  "7 × 5 = 35\n5 × 7 = 35",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "42 ÷ 7",
+                      "id":  "div-42-7",
+                      "feedbackText":  "7 × 6 = 42\n6 × 7 = 42",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "49 ÷ 7",
+                      "id":  "div-49-7",
+                      "feedbackText":  "7 × 7 = 49",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "56 ÷ 7",
+                      "id":  "div-56-7",
+                      "feedbackText":  "7 × 8 = 56\n8 × 7 = 56",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "63 ÷ 7",
+                      "id":  "div-63-7",
+                      "feedbackText":  "7 × 9 = 63\n9 × 7 = 63",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "16 ÷ 8",
+                      "id":  "div-16-8",
+                      "feedbackText":  "8 × 2 = 16\n2 × 8 = 16",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "24 ÷ 8",
+                      "id":  "div-24-8",
+                      "feedbackText":  "8 × 3 = 24\n3 × 8 = 24",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "32 ÷ 8",
+                      "id":  "div-32-8",
+                      "feedbackText":  "8 × 4 = 32\n4 × 8 = 32",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "40 ÷ 8",
+                      "id":  "div-40-8",
+                      "feedbackText":  "8 × 5 = 40\n5 × 8 = 40",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "48 ÷ 8",
+                      "id":  "div-48-8",
+                      "feedbackText":  "8 × 6 = 48\n6 × 8 = 48",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "56 ÷ 8",
+                      "id":  "div-56-8",
+                      "feedbackText":  "8 × 7 = 56\n7 × 8 = 56",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "64 ÷ 8",
+                      "id":  "div-64-8",
+                      "feedbackText":  "8 × 8 = 64",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "72 ÷ 8",
+                      "id":  "div-72-8",
+                      "feedbackText":  "8 × 9 = 72\n9 × 8 = 72",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "18 ÷ 9",
+                      "id":  "div-18-9",
+                      "feedbackText":  "9 × 2 = 18\n2 × 9 = 18",
+                      "answer":  "2"
+                  },
+                  {
+                      "front":  "27 ÷ 9",
+                      "id":  "div-27-9",
+                      "feedbackText":  "9 × 3 = 27\n3 × 9 = 27",
+                      "answer":  "3"
+                  },
+                  {
+                      "front":  "36 ÷ 9",
+                      "id":  "div-36-9",
+                      "feedbackText":  "9 × 4 = 36\n4 × 9 = 36",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "45 ÷ 9",
+                      "id":  "div-45-9",
+                      "feedbackText":  "9 × 5 = 45\n5 × 9 = 45",
+                      "answer":  "5"
+                  },
+                  {
+                      "front":  "54 ÷ 9",
+                      "id":  "div-54-9",
+                      "feedbackText":  "9 × 6 = 54\n6 × 9 = 54",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "63 ÷ 9",
+                      "id":  "div-63-9",
+                      "feedbackText":  "9 × 7 = 63\n7 × 9 = 63",
+                      "answer":  "7"
+                  },
+                  {
+                      "front":  "72 ÷ 9",
+                      "id":  "div-72-9",
+                      "feedbackText":  "9 × 8 = 72\n8 × 9 = 72",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "81 ÷ 9",
+                      "id":  "div-81-9",
+                      "feedbackText":  "9 × 9 = 81",
+                      "answer":  "9"
+                  }
+              ],
+    "title":  "Таблица деления",
+    "answerMatcherId":  "EXACT"
+}

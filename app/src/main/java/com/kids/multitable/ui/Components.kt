@@ -1,144 +1,219 @@
 package com.kids.multitable.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kids.multitable.model.KeyboardType
 
 @Composable
-fun NumericKeypad(
-    onDigitClick: (Int) -> Unit,
+fun CardKeyboard(
+    keyboardType: KeyboardType,
+    onText: (String) -> Unit,
     onBackspace: () -> Unit,
-    onHintClick: (() -> Unit)?,
+    onHint: () -> Unit,
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    val rows = listOf(
-        listOf(1, 2, 3),
-        listOf(4, 5, 6),
-        listOf(7, 8, 9)
-    )
+    when (keyboardType) {
+        KeyboardType.NUMERIC -> NumericKeypad(onText, onBackspace, onHint, enabled, modifier)
+        KeyboardType.GERMAN,
+        KeyboardType.ENGLISH -> TextKeypad(keyboardType, onText, onBackspace, onHint, enabled, modifier)
+    }
+}
 
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+@Composable
+private fun NumericKeypad(
+    onText: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onHint: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier
+) {
+    val rows = listOf(
+        listOf("1", "2", "3"),
+        listOf("4", "5", "6"),
+        listOf("7", "8", "9")
+    )
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         rows.forEach { row ->
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                row.forEach { digit ->
-                    KeypadButton(
-                        text = digit.toString(),
-                        onClick = { onDigitClick(digit) },
+                row.forEach { key ->
+                    KeyboardButton(
+                        text = key,
                         enabled = enabled,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
+                        onClick = { onText(key) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        fontSize = 30.sp
                     )
                 }
             }
         }
-
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (onHintClick != null) {
-                OutlinedButton(
-                    onClick = onHintClick,
-                    enabled = enabled,
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFCBD5E1)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color(0xFFF8FAFC),
-                        contentColor = TextMuted
-                    ),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                ) {
-                    Text(
-                        text = "Не помню",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2
-                    )
-                }
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            KeypadButton(
-                text = "0",
-                onClick = { onDigitClick(0) },
+            KeyboardButton(
+                text = "Подсказка",
                 enabled = enabled,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
+                onClick = onHint,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                fontSize = 13.sp
             )
-
-            FilledTonalButton(
-                onClick = onBackspace,
+            KeyboardButton(
+                text = "0",
                 enabled = enabled,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = Color(0xFFE2E8F0),
-                    contentColor = TextDark
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Backspace,
-                    contentDescription = "Стереть",
-                    modifier = Modifier.size(30.dp)
-                )
-            }
+                onClick = { onText("0") },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                fontSize = 30.sp
+            )
+            BackspaceButton(
+                enabled = enabled,
+                onClick = onBackspace,
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
         }
     }
 }
 
 @Composable
-private fun KeypadButton(
-    text: String,
-    onClick: () -> Unit,
+private fun TextKeypad(
+    keyboardType: KeyboardType,
+    onText: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onHint: () -> Unit,
     enabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier
+) {
+    var shifted by remember(keyboardType) { mutableStateOf(false) }
+    val rows = when (keyboardType) {
+        KeyboardType.GERMAN -> listOf(
+            "qwertzuiop".toList(),
+            "asdfghjkläöü".toList(),
+            "yxcvbnmß".toList()
+        )
+        KeyboardType.ENGLISH -> listOf(
+            "qwertyuiop".toList(),
+            "asdfghjkl".toList(),
+            "zxcvbnm".toList()
+        )
+        KeyboardType.NUMERIC -> emptyList()
+    }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEachIndexed { index, row ->
+            Row(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (index == 2) {
+                    KeyboardButton(
+                        text = "⇧",
+                        enabled = enabled,
+                        onClick = { shifted = !shifted },
+                        modifier = Modifier.weight(1.15f).fillMaxHeight(),
+                        fontSize = 19.sp
+                    )
+                }
+                row.forEach { letter ->
+                    val key = if (shifted) letter.uppercase() else letter.toString()
+                    KeyboardButton(
+                        text = key,
+                        enabled = enabled,
+                        onClick = {
+                            onText(key)
+                            shifted = false
+                        },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        fontSize = if (rows[1].size > 10 && index == 1) 15.sp else 18.sp
+                    )
+                }
+                if (index == 2) {
+                    BackspaceButton(
+                        enabled = enabled,
+                        onClick = onBackspace,
+                        modifier = Modifier.weight(1.15f).fillMaxHeight()
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            KeyboardButton(
+                text = "Подсказка",
+                enabled = enabled,
+                onClick = onHint,
+                modifier = Modifier.weight(1.2f).fillMaxHeight(),
+                fontSize = 13.sp
+            )
+            KeyboardButton(
+                text = "Пробел",
+                enabled = enabled,
+                onClick = { onText(" ") },
+                modifier = Modifier.weight(2.2f).fillMaxHeight(),
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun KeyboardButton(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    fontSize: androidx.compose.ui.unit.TextUnit
 ) {
     ElevatedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
-        elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 3.dp),
+        shape = RoundedCornerShape(14.dp),
+        elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 2.dp),
         colors = ButtonDefaults.elevatedButtonColors(
             containerColor = CardWhite,
             contentColor = TextDark
         ),
+        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
         modifier = modifier
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = text,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(text = text, fontSize = fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun BackspaceButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = Color(0xFFE2E8F0),
+            contentColor = TextDark
+        ),
+        contentPadding = PaddingValues(4.dp),
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.Backspace,
+            contentDescription = "Стереть",
+            modifier = Modifier.size(24.dp)
+        )
     }
 }

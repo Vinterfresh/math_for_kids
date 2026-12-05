@@ -1,8 +1,12 @@
 package com.kids.multitable.domain
 
 import com.kids.multitable.model.AppSettings
+import com.kids.multitable.model.AnswerMatcherId
 import com.kids.multitable.model.BoxStatus
-import com.kids.multitable.model.FactCard
+import com.kids.multitable.model.CardDeck
+import com.kids.multitable.model.CardDefinition
+import com.kids.multitable.model.CardProgress
+import com.kids.multitable.model.DeckProgress
 import com.kids.multitable.model.PresentedQuestion
 import kotlin.random.Random
 
@@ -10,27 +14,35 @@ object TrainingEngine {
     private const val SEVEN_DAYS_MILLIS = 7L * 24 * 60 * 60 * 1000L
 
     fun buildSessionQueue(
-        cards: List<FactCard>,
+        deck: CardDeck,
+        progress: DeckProgress,
         settings: AppSettings,
         nowMillis: Long = System.currentTimeMillis()
     ): List<PresentedQuestion> {
-        val total = settings.sessionLength
-        val focusPool = cards.filter { it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus }
-        val thinkingPool = cards.filter { it.status == BoxStatus.THINKING }
-        val superheroPool = cards.filter { it.status == BoxStatus.SUPERHERO }
-        val dueSuperheroes = superheroPool.filter { nowMillis - it.lastReviewedMillis >= SEVEN_DAYS_MILLIS }
+        val total = settings.sessionLength.coerceAtLeast(1)
+        val focusPool = deck.cards.filter {
+            val cardProgress = progress.cards[it.id] ?: CardProgress()
+            cardProgress.status == BoxStatus.IN_PROGRESS && cardProgress.inActiveFocus
+        }
+        val thinkingPool = deck.cards.filter {
+            (progress.cards[it.id] ?: CardProgress()).status == BoxStatus.THINKING
+        }
+        val superheroPool = deck.cards.filter {
+            (progress.cards[it.id] ?: CardProgress()).status == BoxStatus.SUPERHERO
+        }
+        val dueSuperheroes = superheroPool.filter {
+            nowMillis - (progress.cards[it.id]?.lastReviewedMillis ?: 0L) >= SEVEN_DAYS_MILLIS
+        }
 
         val sandwichPattern = listOf(false, true, false, false, true)
         val result = mutableListOf<PresentedQuestion>()
-
-        var focusIdx = 0
         val shuffledFocus = focusPool.shuffled().toMutableList()
+        var focusIdx = 0
         var lastCardId: String? = null
 
-        for (step in 0 until total) {
-            val wantHard = sandwichPattern[step % sandwichPattern.size] && shuffledFocus.isNotEmpty()
-
-            val chosenCard: FactCard = if (wantHard) {
+        repeat(total) { step ->
+            val wantFocus = sandwichPattern[step % sandwichPattern.size] && shuffledFocus.isNotEmpty()
+            val chosen = if (wantFocus) {
                 if (focusIdx >= shuffledFocus.size) {
                     shuffledFocus.shuffle()
                     focusIdx = 0
@@ -42,7 +54,8 @@ object TrainingEngine {
                     candidate
                 }
             } else {
-                pickEasyOrThinkingCard(
+                pickOtherCard(
+                    deck = deck,
                     thinkingPool = thinkingPool,
                     dueSuperheroes = dueSuperheroes,
                     superheroPool = superheroPool,
@@ -51,51 +64,65 @@ object TrainingEngine {
                 )
             }
 
-            lastCardId = chosenCard.id
-            result.add(toQuestion(chosenCard))
+            lastCardId = chosen.id
+            result += toQuestion(
+                card = chosen,
+                progress = progress.cards[chosen.id] ?: CardProgress(),
+                deck = deck
+            )
         }
-
         return result
     }
 
-    private fun pickEasyOrThinkingCard(
-        thinkingPool: List<FactCard>,
-        dueSuperheroes: List<FactCard>,
-        superheroPool: List<FactCard>,
-        focusPool: List<FactCard>,
+    private fun pickOtherCard(
+        deck: CardDeck,
+        thinkingPool: List<CardDefinition>,
+        dueSuperheroes: List<CardDefinition>,
+        superheroPool: List<CardDefinition>,
+        focusPool: List<CardDefinition>,
         excludeId: String?
-    ): FactCard {
+    ): CardDefinition {
         val pool = when {
             dueSuperheroes.isNotEmpty() && Random.nextFloat() < 0.35f -> dueSuperheroes
             thinkingPool.isNotEmpty() && (superheroPool.isEmpty() || Random.nextFloat() < 0.70f) -> thinkingPool
             superheroPool.isNotEmpty() -> superheroPool
             thinkingPool.isNotEmpty() -> thinkingPool
-            else -> focusPool
+            focusPool.isNotEmpty() -> focusPool
+            else -> deck.cards
+        }
+        val filtered = pool.filter { it.id != excludeId }
+        return (filtered.ifEmpty { pool }).random()
+    }
+
+    fun toQuestion(
+        card: CardDefinition,
+        progress: CardProgress,
+        deck: CardDeck
+    ): PresentedQuestion = PresentedQuestion(
+        cardId = card.id,
+        front = card.front,
+        answer = card.answer,
+        feedbackText = card.feedbackText,
+        keyboardType = deck.keyboardType,
+        answerMatcherId = deck.answerMatcherId,
+        feedbackStrategyId = deck.feedbackStrategyId,
+        wrongAnswerActionId = deck.wrongAnswerActionId,
+        isFromFocus = progress.status == BoxStatus.IN_PROGRESS && progress.inActiveFocus
+    )
+
+    fun matchesAnswer(question: PresentedQuestion, entered: String): Boolean =
+        when (question.answerMatcherId) {
+            AnswerMatcherId.EXACT -> entered == question.answer
         }
 
-        val filtered = pool.filter { it.id != excludeId }
-        return (if (filtered.isNotEmpty()) filtered else pool).random()
-    }
-
-    fun toQuestion(card: FactCard): PresentedQuestion {
-        val swap = card.a != card.b && Random.nextBoolean()
-        return PresentedQuestion(
-            cardId = card.id,
-            left = if (swap) card.b else card.a,
-            right = if (swap) card.a else card.b,
-            answer = card.product,
-            isFromFocus = card.status == BoxStatus.IN_PROGRESS && card.inActiveFocus
-        )
-    }
-
     fun evaluateAnswer(
-        card: FactCard,
+        card: CardProgress,
         isCorrect: Boolean,
         elapsedMillis: Long,
         settings: AppSettings,
         currentSessionNumber: Int,
         nowMillis: Long = System.currentTimeMillis()
-    ): FactCard {
+    ): CardProgress {
         val tFastMs = settings.tFastSec * 1000L
         val tSlowMs = settings.tSlowSec * 1000L
 
@@ -109,7 +136,6 @@ object TrainingEngine {
         }
 
         val isFast = elapsedMillis <= tFastMs
-
         return when (card.status) {
             BoxStatus.IN_PROGRESS -> {
                 val newStreak = card.consecutiveSuccesses + 1

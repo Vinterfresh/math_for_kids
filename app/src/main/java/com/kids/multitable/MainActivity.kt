@@ -9,64 +9,87 @@ import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.*
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.kids.multitable.data.StorageRepository
 import com.kids.multitable.domain.TrainingEngine
-import com.kids.multitable.model.AppSettings
 import com.kids.multitable.model.AppState
 import com.kids.multitable.model.BoxStatus
+import com.kids.multitable.model.CardDeck
+import com.kids.multitable.model.CardProgress
+import com.kids.multitable.model.DeckProgress
+import com.kids.multitable.model.WrongAnswerActionId
 import com.kids.multitable.model.PresentedQuestion
+import com.kids.multitable.ui.DeckSelectionScreen
 import com.kids.multitable.ui.MultiTableTheme
 import com.kids.multitable.ui.ParentScreen
 import com.kids.multitable.ui.TrainingScreen
 import com.kids.multitable.ui.TrainingUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 
 class MainActivity : ComponentActivity() {
-
     private lateinit var repository: StorageRepository
+    private lateinit var decks: List<CardDeck>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         repository = StorageRepository(applicationContext)
+        decks = repository.loadDecks()
 
         setContent {
             MultiTableTheme {
-                var appState by remember { mutableStateOf(repository.loadState()) }
+                var appState by remember { mutableStateOf(repository.loadState(decks)) }
+                var selectedDeckId by remember { mutableStateOf<String?>(null) }
                 var showParentScreen by remember { mutableStateOf(false) }
-
-                var questionStartMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-                var firstDigitMillis by remember { mutableLongStateOf(0L) }
+                var questionStartMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+                var firstInputMillis by remember { mutableStateOf(0L) }
                 var failedCardIdsInSession by remember { mutableStateOf(setOf<String>()) }
+                var trainingState by remember { mutableStateOf(TrainingUiState()) }
 
-                fun createFreshTrainingState(state: AppState): TrainingUiState {
-                    val queue = TrainingEngine.buildSessionQueue(state.cards, state.settings)
+                val selectedDeck = decks.firstOrNull { it.id == selectedDeckId }
+
+                fun getProgress(state: AppState, deck: CardDeck): DeckProgress =
+                    state.deckProgress[deck.id] ?: repository.createInitialDeckProgress(
+                        deck,
+                        state.settings.activeFocusSize
+                    )
+
+                fun createFreshTrainingState(deck: CardDeck, state: AppState): TrainingUiState {
+                    val progress = getProgress(state, deck)
+                    val queue = TrainingEngine.buildSessionQueue(deck, progress, state.settings)
                     questionStartMillis = System.currentTimeMillis()
-                    firstDigitMillis = 0L
+                    firstInputMillis = 0L
                     failedCardIdsInSession = emptySet()
                     return TrainingUiState(
+                        deckTitle = deck.title,
                         queue = queue,
-                        currentIndex = 0,
-                        superheroCount = state.cards.count { it.status == BoxStatus.SUPERHERO },
-                        thinkingCount = state.cards.count { it.status == BoxStatus.THINKING },
-                        focusCount = state.cards.count { it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus }
+                        superheroCount = progress.cards.values.count { it.status == BoxStatus.SUPERHERO },
+                        thinkingCount = progress.cards.values.count { it.status == BoxStatus.THINKING },
+                        focusCount = progress.cards.values.count {
+                            it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus
+                        }
                     )
                 }
 
-                var trainingState by remember { mutableStateOf(createFreshTrainingState(appState)) }
-
                 fun persistState(newState: AppState) {
-                    val normalized = repository.normalizeFocus(newState)
+                    val normalized = repository.normalizeState(newState, decks)
+                    repository.saveState(normalized, decks)
                     appState = normalized
-                    repository.saveState(normalized)
-                    trainingState = trainingState.copy(
-                        superheroCount = normalized.cards.count { it.status == BoxStatus.SUPERHERO },
-                        thinkingCount = normalized.cards.count { it.status == BoxStatus.THINKING },
-                        focusCount = normalized.cards.count { it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus }
-                    )
+                    selectedDeck?.let { deck ->
+                        val progress = getProgress(normalized, deck)
+                        trainingState = trainingState.copy(
+                            superheroCount = progress.cards.values.count { it.status == BoxStatus.SUPERHERO },
+                            thinkingCount = progress.cards.values.count { it.status == BoxStatus.THINKING },
+                            focusCount = progress.cards.values.count {
+                                it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus
+                            }
+                        )
+                    }
                 }
 
                 fun vibrateSuccess() {
@@ -77,22 +100,27 @@ class MainActivity : ComponentActivity() {
                         @Suppress("DEPRECATION")
                         getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
                     }
-                    vibrator.vibrate(VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE))
+                    vibrator.vibrate(
+                        VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE)
+                    )
                 }
 
                 fun advanceToNextQuestion(updatedQueue: List<PresentedQuestion>, wasFirstTrySuccess: Boolean) {
-                    val nextIdx = trainingState.currentIndex + 1
-                    val newFirstTryCount = if (wasFirstTrySuccess) {
-                        trainingState.totalCorrectFirstTry + 1
-                    } else {
-                        trainingState.totalCorrectFirstTry
-                    }
+                    val nextIndex = trainingState.currentIndex + 1
+                    val firstTryCount = trainingState.totalCorrectFirstTry +
+                        if (wasFirstTrySuccess) 1 else 0
 
-                    if (nextIdx >= updatedQueue.size) {
-                        val completedState = appState.copy(
-                            totalSessionsCompleted = appState.totalSessionsCompleted + 1
+                    if (nextIndex >= updatedQueue.size) {
+                        val deck = selectedDeck ?: return
+                        val progress = getProgress(appState, deck)
+                        val completedProgress = progress.copy(
+                            totalSessionsCompleted = progress.totalSessionsCompleted + 1
                         )
-                        persistState(completedState)
+                        persistState(
+                            appState.copy(
+                                deckProgress = appState.deckProgress + (deck.id to completedProgress)
+                            )
+                        )
                         trainingState = trainingState.copy(
                             queue = updatedQueue,
                             sessionCompleted = true,
@@ -100,66 +128,90 @@ class MainActivity : ComponentActivity() {
                             userInput = "",
                             isMemorizeMode = false,
                             memorizePracticeInput = "",
-                            totalCorrectFirstTry = newFirstTryCount
+                            wrongInput = "",
+                            showErrorFeedback = false,
+                            showAnswerConfirmation = false,
+                            totalCorrectFirstTry = firstTryCount
                         )
                     } else {
                         questionStartMillis = System.currentTimeMillis()
-                        firstDigitMillis = 0L
+                        firstInputMillis = 0L
                         trainingState = trainingState.copy(
                             queue = updatedQueue,
-                            currentIndex = nextIdx,
+                            currentIndex = nextIndex,
                             userInput = "",
                             isMemorizeMode = false,
                             memorizePracticeInput = "",
+                            wrongInput = "",
+                            showErrorFeedback = false,
+                            showAnswerConfirmation = false,
                             showSuccessFlash = false,
-                            totalCorrectFirstTry = newFirstTryCount
+                            totalCorrectFirstTry = firstTryCount
                         )
                     }
                 }
 
-                fun triggerErrorOrHint(question: PresentedQuestion) {
-                    val updatedCards = appState.cards.map { card ->
-                        if (card.id == question.cardId) {
-                            TrainingEngine.evaluateAnswer(
-                                card = card,
-                                isCorrect = false,
-                                elapsedMillis = 999_999L,
-                                settings = appState.settings,
-                                currentSessionNumber = appState.totalSessionsCompleted
-                            )
-                        } else {
-                            card
-                        }
-                    }
-                    persistState(appState.copy(cards = updatedCards))
-                    failedCardIdsInSession = failedCardIdsInSession + question.cardId
-
-                    val mutableQueue = trainingState.queue.toMutableList()
-                    val cardObj = appState.cards.first { it.id == question.cardId }
-                    val repeatQuestion = TrainingEngine.toQuestion(cardObj)
-                    val insertPos = (trainingState.currentIndex + 3).coerceAtMost(mutableQueue.size)
-                    mutableQueue.add(insertPos, repeatQuestion)
-
-                    trainingState = trainingState.copy(
-                        queue = mutableQueue,
-                        userInput = "",
-                        isMemorizeMode = true,
-                        memorizePracticeInput = ""
+                fun updateCardProgress(deck: CardDeck, cardId: String, cardProgress: CardProgress) {
+                    val deckProgress = getProgress(appState, deck)
+                    val updatedDeckProgress = deckProgress.copy(
+                        cards = deckProgress.cards + (cardId to cardProgress)
+                    )
+                    persistState(
+                        appState.copy(
+                            deckProgress = appState.deckProgress + (deck.id to updatedDeckProgress)
+                        )
                     )
                 }
 
-                fun handleDigitInput(digit: Int) {
+                fun triggerErrorOrHint(question: PresentedQuestion, incorrectInput: String? = null) {
+                    val deck = selectedDeck ?: return
+                    val deckProgress = getProgress(appState, deck)
+                    val oldProgress = deckProgress.cards[question.cardId] ?: CardProgress()
+                    updateCardProgress(
+                        deck,
+                        question.cardId,
+                        TrainingEngine.evaluateAnswer(
+                            card = oldProgress,
+                            isCorrect = false,
+                            elapsedMillis = Long.MAX_VALUE,
+                            settings = appState.settings,
+                            currentSessionNumber = deckProgress.totalSessionsCompleted
+                        )
+                    )
+                    failedCardIdsInSession = failedCardIdsInSession + question.cardId
+
+                    val definition = deck.cards.first { it.id == question.cardId }
+                    val currentProgress = getProgress(appState, deck).cards[question.cardId] ?: CardProgress()
+                    val updatedQueue = trainingState.queue.toMutableList()
+                    val repeatQuestion = TrainingEngine.toQuestion(definition, currentProgress, deck)
+                    val insertPosition = (trainingState.currentIndex + 3).coerceAtMost(updatedQueue.size)
+                    updatedQueue.add(insertPosition, repeatQuestion)
+
+                    trainingState = trainingState.copy(
+                        queue = updatedQueue,
+                        userInput = "",
+                        isMemorizeMode = question.wrongAnswerActionId != WrongAnswerActionId.RETRY_INPUT,
+                        memorizePracticeInput = "",
+                        wrongInput = incorrectInput.orEmpty(),
+                        showErrorFeedback = incorrectInput != null,
+                        showAnswerConfirmation =
+                            question.wrongAnswerActionId == WrongAnswerActionId.REVEAL_AND_CONFIRM
+                    )
+                }
+
+                fun handleTextInput(text: String) {
                     val question = trainingState.queue.getOrNull(trainingState.currentIndex) ?: return
-                    val expectedStr = question.answer.toString()
-                    val expectedLen = expectedStr.length
+                    val expected = question.answer
+                    val currentInput = if (trainingState.isMemorizeMode) {
+                        trainingState.memorizePracticeInput
+                    } else {
+                        trainingState.userInput
+                    }
+                    val candidate = currentInput + text
+                    if (candidate.length > expected.length) return
 
                     if (trainingState.isMemorizeMode) {
-                        val candidate = trainingState.memorizePracticeInput + digit.toString()
-                        if (!expectedStr.startsWith(candidate)) {
-                            trainingState = trainingState.copy(memorizePracticeInput = "")
-                            return
-                        }
-                        if (candidate.length == expectedLen) {
+                        if (TrainingEngine.matchesAnswer(question, candidate)) {
                             vibrateSuccess()
                             trainingState = trainingState.copy(
                                 memorizePracticeInput = candidate,
@@ -169,6 +221,8 @@ class MainActivity : ComponentActivity() {
                                 delay(350L)
                                 advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = false)
                             }
+                        } else if (candidate.length == expected.length) {
+                            trainingState = trainingState.copy(memorizePracticeInput = "")
                         } else {
                             trainingState = trainingState.copy(memorizePracticeInput = candidate)
                         }
@@ -176,101 +230,105 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val now = System.currentTimeMillis()
-                    if (trainingState.userInput.isEmpty()) {
-                        firstDigitMillis = now
+                    if (currentInput.isEmpty()) firstInputMillis = now
+                    if (candidate.length < expected.length) {
+                        trainingState = trainingState.copy(userInput = candidate)
+                        return
                     }
-
-                    val newInput = trainingState.userInput + digit.toString()
-                    if (newInput.length < expectedLen) {
-                        trainingState = trainingState.copy(userInput = newInput)
+                    if (!TrainingEngine.matchesAnswer(question, candidate)) {
+                        triggerErrorOrHint(question, incorrectInput = candidate)
                         return
                     }
 
-                    val isCorrect = (newInput == expectedStr)
-                    if (!isCorrect) {
-                        triggerErrorOrHint(question)
-                        return
-                    }
-
-                    val effectiveElapsed = if (appState.settings.measureOnFirstDigit && firstDigitMillis > 0L) {
-                        val reactionToFirst = firstDigitMillis - questionStartMillis
-                        val secondDigitExtra = (now - firstDigitMillis - 3000L).coerceAtLeast(0L)
-                        reactionToFirst + secondDigitExtra
-                    } else {
-                        now - questionStartMillis
-                    }
-
-                    val updatedCards = appState.cards.map { card ->
-                        if (card.id == question.cardId) {
-                            TrainingEngine.evaluateAnswer(
-                                card = card,
-                                isCorrect = true,
-                                elapsedMillis = effectiveElapsed,
-                                settings = appState.settings,
-                                currentSessionNumber = appState.totalSessionsCompleted
-                            )
-                        } else {
-                            card
+                    val elapsed = when {
+                        !appState.settings.measureOnFirstInput -> now - questionStartMillis
+                        question.keyboardType == com.kids.multitable.model.KeyboardType.NUMERIC &&
+                            firstInputMillis > 0L -> {
+                            val reaction = firstInputMillis - questionStartMillis
+                            val typing = (now - firstInputMillis - 3000L).coerceAtLeast(0L)
+                            reaction + typing
                         }
+                        firstInputMillis > 0L -> now - firstInputMillis
+                        else -> now - questionStartMillis
                     }
-                    persistState(appState.copy(cards = updatedCards))
-
-                    vibrateSuccess()
-                    trainingState = trainingState.copy(
-                        userInput = newInput,
-                        showSuccessFlash = true
+                    val deck = selectedDeck ?: return
+                    val deckProgress = getProgress(appState, deck)
+                    val oldProgress = deckProgress.cards[question.cardId] ?: CardProgress()
+                    updateCardProgress(
+                        deck,
+                        question.cardId,
+                        TrainingEngine.evaluateAnswer(
+                            card = oldProgress,
+                            isCorrect = true,
+                            elapsedMillis = elapsed,
+                            settings = appState.settings,
+                            currentSessionNumber = deckProgress.totalSessionsCompleted
+                        )
                     )
+                    vibrateSuccess()
+                    trainingState = trainingState.copy(userInput = candidate, showSuccessFlash = true)
 
-                    val wasFirstTry = question.cardId !in failedCardIdsInSession
+                    val firstTry = question.cardId !in failedCardIdsInSession
                     lifecycleScope.launch {
                         delay(380L)
-                        advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = wasFirstTry)
+                        advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = firstTry)
                     }
                 }
 
-                if (showParentScreen) {
-                    ParentScreen(
-                        cards = appState.cards,
+                when {
+                    selectedDeck == null -> DeckSelectionScreen(
+                        decks = decks,
+                        onDeckSelected = { deck ->
+                            selectedDeckId = deck.id
+                            trainingState = createFreshTrainingState(deck, appState)
+                        }
+                    )
+                    showParentScreen -> ParentScreen(
+                        deck = selectedDeck,
+                        progress = getProgress(appState, selectedDeck),
                         settings = appState.settings,
-                        onUpdateSettings = { newSettings: AppSettings ->
+                        onUpdateSettings = { newSettings ->
                             persistState(appState.copy(settings = newSettings))
                         },
-                        onChangeCardStatus = { cardId, newStatus, inFocus ->
-                            val updatedCards = appState.cards.map { card ->
-                                if (card.id == cardId) {
-                                    card.copy(
-                                        status = newStatus,
-                                        inActiveFocus = inFocus,
-                                        consecutiveSuccesses = 0
-                                    )
-                                } else {
-                                    card
-                                }
-                            }
-                            persistState(appState.copy(cards = updatedCards))
+                        onChangeCardStatus = { cardId, status, inFocus ->
+                            val progress = getProgress(appState, selectedDeck)
+                            val oldCard = progress.cards[cardId] ?: CardProgress()
+                            updateCardProgress(
+                                selectedDeck,
+                                cardId,
+                                oldCard.copy(
+                                    status = status,
+                                    inActiveFocus = inFocus,
+                                    consecutiveSuccesses = 0
+                                )
+                            )
                         },
                         onResetBoxes = {
-                            val reset = repository.createInitialState().copy(
-                                settings = appState.settings,
-                                totalSessionsCompleted = appState.totalSessionsCompleted
+                            val progress = getProgress(appState, selectedDeck)
+                            val reset = repository.createInitialDeckProgress(
+                                selectedDeck,
+                                appState.settings.activeFocusSize,
+                                progress.totalSessionsCompleted
                             )
-                            persistState(reset)
-                            trainingState = createFreshTrainingState(reset)
-                        },
-                        onResetAllProgress = {
-                            val fresh = repository.createInitialState()
-                            persistState(fresh)
-                            trainingState = createFreshTrainingState(fresh)
+                            persistState(
+                                appState.copy(
+                                    deckProgress = appState.deckProgress + (selectedDeck.id to reset)
+                                )
+                            )
+                            trainingState = createFreshTrainingState(selectedDeck, appState)
                         },
                         onBackToTraining = {
                             showParentScreen = false
-                            trainingState = createFreshTrainingState(appState)
+                            trainingState = createFreshTrainingState(selectedDeck, appState)
+                        },
+                        onSwitchDeck = {
+                            showParentScreen = false
+                            selectedDeckId = null
                         }
                     )
-                } else {
-                    TrainingScreen(
+                    else -> TrainingScreen(
                         uiState = trainingState,
-                        onDigit = { handleDigitInput(it) },
+                        onTextInput = ::handleTextInput,
                         onBackspace = {
                             if (trainingState.isMemorizeMode) {
                                 trainingState = trainingState.copy(
@@ -283,17 +341,17 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onHintRequested = {
-                            val question = trainingState.queue.getOrNull(trainingState.currentIndex)
-                            if (question != null && !trainingState.isMemorizeMode) {
-                                triggerErrorOrHint(question)
+                            trainingState.queue.getOrNull(trainingState.currentIndex)?.let {
+                                triggerErrorOrHint(it)
                             }
                         },
-                        onStartNewSession = {
-                            trainingState = createFreshTrainingState(appState)
+                        onConfirmAnswer = {
+                            advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = false)
                         },
-                        onOpenParentScreen = {
-                            showParentScreen = true
-                        }
+                        onStartNewSession = {
+                            selectedDeck?.let { trainingState = createFreshTrainingState(it, appState) }
+                        },
+                        onOpenParentScreen = { showParentScreen = true }
                     )
                 }
             }

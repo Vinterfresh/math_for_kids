@@ -1,0 +1,394 @@
+{
+    "id":  "multiplication",
+    "keyboardType":  "NUMERIC",
+    "wrongAnswerActionId":  "REVEAL_AND_RETYPE",
+    "feedbackStrategyId":  "STATIC_TEXT",
+    "cards":  [
+                  {
+                      "front":  "2 × 2",
+                      "id":  "mul-2-2",
+                      "feedbackText":  "2 × 2 = 4",
+                      "answer":  "4"
+                  },
+                  {
+                      "front":  "2 × 3",
+                      "id":  "mul-2-3",
+                      "feedbackText":  "2 × 3 = 6\n3 × 2 = 6",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "2 × 4",
+                      "id":  "mul-2-4",
+                      "feedbackText":  "2 × 4 = 8\n4 × 2 = 8",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "2 × 5",
+                      "id":  "mul-2-5",
+                      "feedbackText":  "2 × 5 = 10\n5 × 2 = 10",
+                      "answer":  "10"
+                  },
+                  {
+                      "front":  "2 × 6",
+                      "id":  "mul-2-6",
+                      "feedbackText":  "2 × 6 = 12\n6 × 2 = 12",
+                      "answer":  "12"
+                  },
+                  {
+                      "front":  "2 × 7",
+                      "id":  "mul-2-7",
+                      "feedbackText":  "2 × 7 = 14\n7 × 2 = 14",
+                      "answer":  "14"
+                  },
+                  {
+                      "front":  "2 × 8",
+                      "id":  "mul-2-8",
+                      "feedbackText":  "2 × 8 = 16\n8 × 2 = 16",
+                      "answer":  "16"
+                  },
+                  {
+                      "front":  "2 × 9",
+                      "id":  "mul-2-9",
+                      "feedbackText":  "2 × 9 = 18\n9 × 2 = 18",
+                      "answer":  "18"
+                  },
+                  {
+                      "front":  "3 × 2",
+                      "id":  "mul-3-2",
+                      "feedbackText":  "3 × 2 = 6\n2 × 3 = 6",
+                      "answer":  "6"
+                  },
+                  {
+                      "front":  "3 × 3",
+                      "id":  "mul-3-3",
+                      "feedbackText":  "3 × 3 = 9",
+                      "answer":  "9"
+                  },
+                  {
+                      "front":  "3 × 4",
+                      "id":  "mul-3-4",
+                      "feedbackText":  "3 × 4 = 12\n4 × 3 = 12",
+                      "answer":  "12"
+                  },
+                  {
+                      "front":  "3 × 5",
+                      "id":  "mul-3-5",
+                      "feedbackText":  "3 × 5 = 15\n5 × 3 = 15",
+                      "answer":  "15"
+                  },
+                  {
+                      "front":  "3 × 6",
+                      "id":  "mul-3-6",
+                      "feedbackText":  "3 × 6 = 18\n6 × 3 = 18",
+                      "answer":  "18"
+                  },
+                  {
+                      "front":  "3 × 7",
+                      "id":  "mul-3-7",
+                      "feedbackText":  "3 × 7 = 21\n7 × 3 = 21",
+                      "answer":  "21"
+                  },
+                  {
+                      "front":  "3 × 8",
+                      "id":  "mul-3-8",
+                      "feedbackText":  "3 × 8 = 24\n8 × 3 = 24",
+                      "answer":  "24"
+                  },
+                  {
+                      "front":  "3 × 9",
+                      "id":  "mul-3-9",
+                      "feedbackText":  "3 × 9 = 27\n9 × 3 = 27",
+                      "answer":  "27"
+                  },
+                  {
+                      "front":  "4 × 2",
+                      "id":  "mul-4-2",
+                      "feedbackText":  "4 × 2 = 8\n2 × 4 = 8",
+                      "answer":  "8"
+                  },
+                  {
+                      "front":  "4 × 3",
+                      "id":  "mul-4-3",
+                      "feedbackText":  "4 × 3 = 12\n3 × 4 = 12",
+                      "answer":  "12"
+                  },
+                  {
+                      "front":  "4 × 4",
+                      "id":  "mul-4-4",
+                      "feedbackText":  "4 × 4 = 16",
+                      "answer":  "16"
+                  },
+                  {
+                      "front":  "4 × 5",
+                      "id":  "mul-4-5",
+                      "feedbackText":  "4 × 5 = 20\n5 × 4 = 20",
+                      "answer":  "20"
+                  },
+                  {
+                      "front":  "4 × 6",
+                      "id":  "mul-4-6",
+                      "feedbackText":  "4 × 6 = 24\n6 × 4 = 24",
+                      "answer":  "24"
+                  },
+                  {
+                      "front":  "4 × 7",
+                      "id":  "mul-4-7",
+                      "feedbackText":  "4 × 7 = 28\n7 × 4 = 28",
+                      "answer":  "28"
+                  },
+                  {
+                      "front":  "4 × 8",
+                      "id":  "mul-4-8",
+                      "feedbackText":  "4 × 8 = 32\n8 × 4 = 32",
+                      "answer":  "32"
+                  },
+                  {
+                      "front":  "4 × 9",
+                      "id":  "mul-4-9",
+                      "feedbackText":  "4 × 9 = 36\n9 × 4 = 36",
+                      "answer":  "36"
+                  },
+                  {
+                      "front":  "5 × 2",
+                      "id":  "mul-5-2",
+                      "feedbackText":  "5 × 2 = 10\n2 × 5 = 10",
+                      "answer":  "10"
+                  },
+                  {
+                      "front":  "5 × 3",
+                      "id":  "mul-5-3",
+                      "feedbackText":  "5 × 3 = 15\n3 × 5 = 15",
+                      "answer":  "15"
+                  },
+                  {
+                      "front":  "5 × 4",
+                      "id":  "mul-5-4",
+                      "feedbackText":  "5 × 4 = 20\n4 × 5 = 20",
+                      "answer":  "20"
+                  },
+                  {
+                      "front":  "5 × 5",
+                      "id":  "mul-5-5",
+                      "feedbackText":  "5 × 5 = 25",
+                      "answer":  "25"
+                  },
+                  {
+                      "front":  "5 × 6",
+                      "id":  "mul-5-6",
+                      "feedbackText":  "5 × 6 = 30\n6 × 5 = 30",
+                      "answer":  "30"
+                  },
+                  {
+                      "front":  "5 × 7",
+                      "id":  "mul-5-7",
+                      "feedbackText":  "5 × 7 = 35\n7 × 5 = 35",
+                      "answer":  "35"
+                  },
+                  {
+                      "front":  "5 × 8",
+                      "id":  "mul-5-8",
+                      "feedbackText":  "5 × 8 = 40\n8 × 5 = 40",
+                      "answer":  "40"
+                  },
+                  {
+                      "front":  "5 × 9",
+                      "id":  "mul-5-9",
+                      "feedbackText":  "5 × 9 = 45\n9 × 5 = 45",
+                      "answer":  "45"
+                  },
+                  {
+                      "front":  "6 × 2",
+                      "id":  "mul-6-2",
+                      "feedbackText":  "6 × 2 = 12\n2 × 6 = 12",
+                      "answer":  "12"
+                  },
+                  {
+                      "front":  "6 × 3",
+                      "id":  "mul-6-3",
+                      "feedbackText":  "6 × 3 = 18\n3 × 6 = 18",
+                      "answer":  "18"
+                  },
+                  {
+                      "front":  "6 × 4",
+                      "id":  "mul-6-4",
+                      "feedbackText":  "6 × 4 = 24\n4 × 6 = 24",
+                      "answer":  "24"
+                  },
+                  {
+                      "front":  "6 × 5",
+                      "id":  "mul-6-5",
+                      "feedbackText":  "6 × 5 = 30\n5 × 6 = 30",
+                      "answer":  "30"
+                  },
+                  {
+                      "front":  "6 × 6",
+                      "id":  "mul-6-6",
+                      "feedbackText":  "6 × 6 = 36",
+                      "answer":  "36"
+                  },
+                  {
+                      "front":  "6 × 7",
+                      "id":  "mul-6-7",
+                      "feedbackText":  "6 × 7 = 42\n7 × 6 = 42",
+                      "answer":  "42"
+                  },
+                  {
+                      "front":  "6 × 8",
+                      "id":  "mul-6-8",
+                      "feedbackText":  "6 × 8 = 48\n8 × 6 = 48",
+                      "answer":  "48"
+                  },
+                  {
+                      "front":  "6 × 9",
+                      "id":  "mul-6-9",
+                      "feedbackText":  "6 × 9 = 54\n9 × 6 = 54",
+                      "answer":  "54"
+                  },
+                  {
+                      "front":  "7 × 2",
+                      "id":  "mul-7-2",
+                      "feedbackText":  "7 × 2 = 14\n2 × 7 = 14",
+                      "answer":  "14"
+                  },
+                  {
+                      "front":  "7 × 3",
+                      "id":  "mul-7-3",
+                      "feedbackText":  "7 × 3 = 21\n3 × 7 = 21",
+                      "answer":  "21"
+                  },
+                  {
+                      "front":  "7 × 4",
+                      "id":  "mul-7-4",
+                      "feedbackText":  "7 × 4 = 28\n4 × 7 = 28",
+                      "answer":  "28"
+                  },
+                  {
+                      "front":  "7 × 5",
+                      "id":  "mul-7-5",
+                      "feedbackText":  "7 × 5 = 35\n5 × 7 = 35",
+                      "answer":  "35"
+                  },
+                  {
+                      "front":  "7 × 6",
+                      "id":  "mul-7-6",
+                      "feedbackText":  "7 × 6 = 42\n6 × 7 = 42",
+                      "answer":  "42"
+                  },
+                  {
+                      "front":  "7 × 7",
+                      "id":  "mul-7-7",
+                      "feedbackText":  "7 × 7 = 49",
+                      "answer":  "49"
+                  },
+                  {
+                      "front":  "7 × 8",
+                      "id":  "mul-7-8",
+                      "feedbackText":  "7 × 8 = 56\n8 × 7 = 56",
+                      "answer":  "56"
+                  },
+                  {
+                      "front":  "7 × 9",
+                      "id":  "mul-7-9",
+                      "feedbackText":  "7 × 9 = 63\n9 × 7 = 63",
+                      "answer":  "63"
+                  },
+                  {
+                      "front":  "8 × 2",
+                      "id":  "mul-8-2",
+                      "feedbackText":  "8 × 2 = 16\n2 × 8 = 16",
+                      "answer":  "16"
+                  },
+                  {
+                      "front":  "8 × 3",
+                      "id":  "mul-8-3",
+                      "feedbackText":  "8 × 3 = 24\n3 × 8 = 24",
+                      "answer":  "24"
+                  },
+                  {
+                      "front":  "8 × 4",
+                      "id":  "mul-8-4",
+                      "feedbackText":  "8 × 4 = 32\n4 × 8 = 32",
+                      "answer":  "32"
+                  },
+                  {
+                      "front":  "8 × 5",
+                      "id":  "mul-8-5",
+                      "feedbackText":  "8 × 5 = 40\n5 × 8 = 40",
+                      "answer":  "40"
+                  },
+                  {
+                      "front":  "8 × 6",
+                      "id":  "mul-8-6",
+                      "feedbackText":  "8 × 6 = 48\n6 × 8 = 48",
+                      "answer":  "48"
+                  },
+                  {
+                      "front":  "8 × 7",
+                      "id":  "mul-8-7",
+                      "feedbackText":  "8 × 7 = 56\n7 × 8 = 56",
+                      "answer":  "56"
+                  },
+                  {
+                      "front":  "8 × 8",
+                      "id":  "mul-8-8",
+                      "feedbackText":  "8 × 8 = 64",
+                      "answer":  "64"
+                  },
+                  {
+                      "front":  "8 × 9",
+                      "id":  "mul-8-9",
+                      "feedbackText":  "8 × 9 = 72\n9 × 8 = 72",
+                      "answer":  "72"
+                  },
+                  {
+                      "front":  "9 × 2",
+                      "id":  "mul-9-2",
+                      "feedbackText":  "9 × 2 = 18\n2 × 9 = 18",
+                      "answer":  "18"
+                  },
+                  {
+                      "front":  "9 × 3",
+                      "id":  "mul-9-3",
+                      "feedbackText":  "9 × 3 = 27\n3 × 9 = 27",
+                      "answer":  "27"
+                  },
+                  {
+                      "front":  "9 × 4",
+                      "id":  "mul-9-4",
+                      "feedbackText":  "9 × 4 = 36\n4 × 9 = 36",
+                      "answer":  "36"
+                  },
+                  {
+                      "front":  "9 × 5",
+                      "id":  "mul-9-5",
+                      "feedbackText":  "9 × 5 = 45\n5 × 9 = 45",
+                      "answer":  "45"
+                  },
+                  {
+                      "front":  "9 × 6",
+                      "id":  "mul-9-6",
+                      "feedbackText":  "9 × 6 = 54\n6 × 9 = 54",
+                      "answer":  "54"
+                  },
+                  {
+                      "front":  "9 × 7",
+                      "id":  "mul-9-7",
+                      "feedbackText":  "9 × 7 = 63\n7 × 9 = 63",
+                      "answer":  "63"
+                  },
+                  {
+                      "front":  "9 × 8",
+                      "id":  "mul-9-8",
+                      "feedbackText":  "9 × 8 = 72\n8 × 9 = 72",
+                      "answer":  "72"
+                  },
+                  {
+                      "front":  "9 × 9",
+                      "id":  "mul-9-9",
+                      "feedbackText":  "9 × 9 = 81",
+                      "answer":  "81"
+                  }
+              ],
+    "title":  "Таблица умножения",
+    "answerMatcherId":  "EXACT"
+}
