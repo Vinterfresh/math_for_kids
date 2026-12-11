@@ -12,6 +12,10 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 class StorageRepository(context: Context) {
+    private companion object {
+        const val DEFAULT_HISTORY_DAYS = 10
+    }
+
     private val assets = context.assets
     private val file = File(context.filesDir, "card_learning_state_v0.json")
     private val json = Json {
@@ -71,7 +75,8 @@ class StorageRepository(context: Context) {
         return DeckProgress(
             orderedCardIds = orderedIds,
             cards = cardProgress,
-            totalSessionsCompleted = totalSessionsCompleted
+            totalSessionsCompleted = totalSessionsCompleted,
+            historyDays = DEFAULT_HISTORY_DAYS
         )
     }
 
@@ -122,7 +127,10 @@ class StorageRepository(context: Context) {
         }
         return progress.copy(
             orderedCardIds = order,
-            cards = normalizedCards
+            cards = normalizedCards,
+            historyDays = progress.historyDays.coerceIn(1, 30),
+            sessionHistory = progress.sessionHistory.sortedByDescending { it.completedAtMillis }
+                .take(30)
         )
     }
 

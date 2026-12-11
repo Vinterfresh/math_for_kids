@@ -32,6 +32,7 @@ import com.kids.multitable.domain.TextDifference
 import com.kids.multitable.domain.TextDifferenceEngine
 import com.kids.multitable.model.FeedbackStrategyId
 import com.kids.multitable.model.PresentedQuestion
+import com.kids.multitable.model.CardLessonResult
 
 data class TrainingUiState(
     val deckTitle: String = "",
@@ -46,6 +47,11 @@ data class TrainingUiState(
     val showSuccessFlash: Boolean = false,
     val sessionCompleted: Boolean = false,
     val totalCorrectFirstTry: Int = 0,
+    val plannedCardCount: Int = 0,
+    val fastCount: Int = 0,
+    val slowCount: Int = 0,
+    val wrongCount: Int = 0,
+    val cardResults: Map<String, CardLessonResult> = emptyMap(),
     val superheroCount: Int = 0,
     val thinkingCount: Int = 0,
     val focusCount: Int = 0
@@ -426,17 +432,47 @@ private fun SessionSummaryCard(
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "С первого раза верно: ${uiState.totalCorrectFirstTry} из ${uiState.queue.size}",
+                text = "Быстро правильно: ${uiState.fastCount}",
                 fontSize = 18.sp,
-                color = TextMuted,
+                color = StatusGreenText,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Правильно, но долго: ${uiState.slowCount}",
+                fontSize = 18.sp,
+                color = StatusYellowText,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "В «Супергероях»: ${uiState.superheroCount}",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = StatusGreenText
+                text = "Неправильно: ${uiState.wrongCount}",
+                fontSize = 18.sp,
+                color = ErrorAccent,
+                textAlign = TextAlign.Center
+            )
+            val problemCard = uiState.cardResults.values
+                .filter { it.wrongAttempts > 0 || it.slowAttempts > 0 }
+                .maxWithOrNull(
+                    compareBy<CardLessonResult> { it.problemScore }
+                        .thenBy { it.wrongAttempts }
+                )
+            if (problemCard != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "Проблемная карточка: ${problemCard.front}",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextDark,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "С первого раза верно: ${uiState.totalCorrectFirstTry} из ${uiState.plannedCardCount}",
+                fontSize = 15.sp,
+                color = TextMuted,
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

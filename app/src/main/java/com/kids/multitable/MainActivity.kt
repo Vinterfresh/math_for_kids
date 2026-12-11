@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
 import com.kids.multitable.data.StorageRepository
 import com.kids.multitable.domain.TrainingEngine
 import com.kids.multitable.model.AppState
@@ -22,6 +23,8 @@ import com.kids.multitable.model.CardProgress
 import com.kids.multitable.model.DeckProgress
 import com.kids.multitable.model.WrongAnswerActionId
 import com.kids.multitable.model.PresentedQuestion
+import com.kids.multitable.model.CardLessonResult
+import com.kids.multitable.model.LessonRecord
 import com.kids.multitable.ui.DeckSelectionScreen
 import com.kids.multitable.ui.MultiTableTheme
 import com.kids.multitable.ui.ParentScreen
@@ -30,6 +33,8 @@ import com.kids.multitable.ui.TrainingUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
 class MainActivity : ComponentActivity() {
     private lateinit var repository: StorageRepository
@@ -50,8 +55,40 @@ class MainActivity : ComponentActivity() {
                 var firstInputMillis by remember { mutableStateOf(0L) }
                 var failedCardIdsInSession by remember { mutableStateOf(setOf<String>()) }
                 var trainingState by remember { mutableStateOf(TrainingUiState()) }
+                var lessonScreenTimeMillis by remember { mutableStateOf(0L) }
+                var screenTimeSegmentStartMillis by remember { mutableStateOf(0L) }
 
                 val selectedDeck = decks.firstOrNull { it.id == selectedDeckId }
+
+                fun startLessonScreenTime() {
+                    if (screenTimeSegmentStartMillis == 0L) {
+                        screenTimeSegmentStartMillis = System.currentTimeMillis()
+                    }
+                }
+
+                fun stopLessonScreenTime(): Long {
+                    val now = System.currentTimeMillis()
+                    if (screenTimeSegmentStartMillis > 0L) {
+                        lessonScreenTimeMillis += (now - screenTimeSegmentStartMillis).coerceAtLeast(0L)
+                        screenTimeSegmentStartMillis = 0L
+                    }
+                    return lessonScreenTimeMillis
+                }
+
+                DisposableEffect(Unit) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        when (event) {
+                            Lifecycle.Event.ON_RESUME ->
+                                if (selectedDeckId != null && !showParentScreen && !trainingState.sessionCompleted) {
+                                    startLessonScreenTime()
+                                }
+                            Lifecycle.Event.ON_PAUSE -> stopLessonScreenTime()
+                            else -> Unit
+                        }
+                    }
+                    lifecycle.addObserver(observer)
+                    onDispose { lifecycle.removeObserver(observer) }
+                }
 
                 fun getProgress(state: AppState, deck: CardDeck): DeckProgress =
                     state.deckProgress[deck.id] ?: repository.createInitialDeckProgress(
@@ -65,14 +102,41 @@ class MainActivity : ComponentActivity() {
                     questionStartMillis = System.currentTimeMillis()
                     firstInputMillis = 0L
                     failedCardIdsInSession = emptySet()
+                    lessonScreenTimeMillis = 0L
+                    screenTimeSegmentStartMillis = System.currentTimeMillis()
                     return TrainingUiState(
                         deckTitle = deck.title,
                         queue = queue,
+                        plannedCardCount = state.settings.sessionLength.coerceAtLeast(1),
                         superheroCount = progress.cards.values.count { it.status == BoxStatus.SUPERHERO },
                         thinkingCount = progress.cards.values.count { it.status == BoxStatus.THINKING },
                         focusCount = progress.cards.values.count {
                             it.status == BoxStatus.IN_PROGRESS && it.inActiveFocus
                         }
+                    )
+                }
+
+                fun recordAttempt(question: PresentedQuestion, isFast: Boolean?, isWrong: Boolean) {
+                    val deck = selectedDeck ?: return
+                    val oldResult = trainingState.cardResults[question.cardId]
+                    val definition = deck.cards.firstOrNull { it.id == question.cardId }
+                    val result = (oldResult ?: CardLessonResult(
+                        cardId = question.cardId,
+                        front = definition?.front.orEmpty(),
+                        answer = definition?.answer.orEmpty()
+                    )).copy(
+                        fastAttempts = oldResult?.fastAttempts?.plus(if (isWrong == false && isFast == true) 1 else 0)
+                            ?: if (isWrong == false && isFast == true) 1 else 0,
+                        slowAttempts = oldResult?.slowAttempts?.plus(if (isWrong == false && isFast == false) 1 else 0)
+                            ?: if (isWrong == false && isFast == false) 1 else 0,
+                        wrongAttempts = oldResult?.wrongAttempts?.plus(if (isWrong) 1 else 0)
+                            ?: if (isWrong) 1 else 0
+                    )
+                    trainingState = trainingState.copy(
+                        cardResults = trainingState.cardResults + (question.cardId to result),
+                        fastCount = trainingState.fastCount + if (isWrong == false && isFast == true) 1 else 0,
+                        slowCount = trainingState.slowCount + if (isWrong == false && isFast == false) 1 else 0,
+                        wrongCount = trainingState.wrongCount + if (isWrong) 1 else 0
                     )
                 }
 
@@ -112,13 +176,36 @@ class MainActivity : ComponentActivity() {
 
                     if (nextIndex >= updatedQueue.size) {
                         val deck = selectedDeck ?: return
+                        val finalScreenTimeMillis = stopLessonScreenTime()
                         val progress = getProgress(appState, deck)
                         val completedProgress = progress.copy(
                             totalSessionsCompleted = progress.totalSessionsCompleted + 1
                         )
+                        val newSessionNumber = completedProgress.totalSessionsCompleted
+                        val problemCard = trainingState.cardResults.values
+                            .filter { it.wrongAttempts > 0 || it.slowAttempts > 0 }
+                            .maxWithOrNull(
+                                compareBy<CardLessonResult> { it.problemScore }
+                                    .thenBy { it.wrongAttempts }
+                            )
+                        val lesson = LessonRecord(
+                            id = "${deck.id}-$newSessionNumber",
+                            completedAtMillis = System.currentTimeMillis(),
+                            plannedCardCount = trainingState.plannedCardCount,
+                            screenTimeMillis = finalScreenTimeMillis,
+                            fastCount = trainingState.fastCount,
+                            slowCount = trainingState.slowCount,
+                            wrongCount = trainingState.wrongCount,
+                            problemCard = problemCard
+                        )
+                        val withHistory = completedProgress.copy(
+                            sessionHistory = (listOf(lesson) + progress.sessionHistory)
+                                .sortedByDescending { it.completedAtMillis }
+                                .take(30)
+                        )
                         persistState(
                             appState.copy(
-                                deckProgress = appState.deckProgress + (deck.id to completedProgress)
+                                deckProgress = appState.deckProgress + (deck.id to withHistory)
                             )
                         )
                         trainingState = trainingState.copy(
@@ -165,6 +252,7 @@ class MainActivity : ComponentActivity() {
 
                 fun triggerErrorOrHint(question: PresentedQuestion, incorrectInput: String? = null) {
                     val deck = selectedDeck ?: return
+                    recordAttempt(question, isFast = null, isWrong = true)
                     val deckProgress = getProgress(appState, deck)
                     val oldProgress = deckProgress.cards[question.cardId] ?: CardProgress()
                     updateCardProgress(
@@ -251,6 +339,8 @@ class MainActivity : ComponentActivity() {
                         firstInputMillis > 0L -> now - firstInputMillis
                         else -> now - questionStartMillis
                     }
+                    val isFast = elapsed <= appState.settings.tFastSec * 1000L
+                    recordAttempt(question, isFast = isFast, isWrong = false)
                     val deck = selectedDeck ?: return
                     val deckProgress = getProgress(appState, deck)
                     val oldProgress = deckProgress.cards[question.cardId] ?: CardProgress()
@@ -290,6 +380,17 @@ class MainActivity : ComponentActivity() {
                         onUpdateSettings = { newSettings ->
                             persistState(appState.copy(settings = newSettings))
                         },
+                        onUpdateHistoryDays = { historyDays ->
+                            val progress = getProgress(appState, selectedDeck)
+                            persistState(
+                                appState.copy(
+                                    deckProgress = appState.deckProgress +
+                                        (selectedDeck.id to progress.copy(
+                                            historyDays = historyDays.coerceIn(1, 30)
+                                        ))
+                                )
+                            )
+                        },
                         onChangeCardStatus = { cardId, status, inFocus ->
                             val progress = getProgress(appState, selectedDeck)
                             val oldCard = progress.cards[cardId] ?: CardProgress()
@@ -309,6 +410,9 @@ class MainActivity : ComponentActivity() {
                                 selectedDeck,
                                 appState.settings.activeFocusSize,
                                 progress.totalSessionsCompleted
+                            ).copy(
+                                historyDays = progress.historyDays,
+                                sessionHistory = progress.sessionHistory
                             )
                             persistState(
                                 appState.copy(
@@ -319,10 +423,12 @@ class MainActivity : ComponentActivity() {
                         },
                         onBackToTraining = {
                             showParentScreen = false
+                            startLessonScreenTime()
                             trainingState = createFreshTrainingState(selectedDeck, appState)
                         },
                         onSwitchDeck = {
                             showParentScreen = false
+                            stopLessonScreenTime()
                             selectedDeckId = null
                         }
                     )
@@ -351,7 +457,10 @@ class MainActivity : ComponentActivity() {
                         onStartNewSession = {
                             selectedDeck?.let { trainingState = createFreshTrainingState(it, appState) }
                         },
-                        onOpenParentScreen = { showParentScreen = true }
+                        onOpenParentScreen = {
+                            stopLessonScreenTime()
+                            showParentScreen = true
+                        }
                     )
                 }
             }

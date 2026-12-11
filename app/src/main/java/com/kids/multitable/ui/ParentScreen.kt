@@ -46,6 +46,10 @@ import com.kids.multitable.model.BoxStatus
 import com.kids.multitable.model.CardDeck
 import com.kids.multitable.model.DeckProgress
 import kotlin.math.roundToInt
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +58,7 @@ fun ParentScreen(
     progress: DeckProgress,
     settings: AppSettings,
     onUpdateSettings: (AppSettings) -> Unit,
+    onUpdateHistoryDays: (Int) -> Unit,
     onChangeCardStatus: (String, BoxStatus, Boolean) -> Unit,
     onResetBoxes: () -> Unit,
     onBackToTraining: () -> Unit,
@@ -62,6 +67,14 @@ fun ParentScreen(
     var selectedCardId by remember { mutableStateOf<String?>(null) }
     var showResetConfirm by remember { mutableStateOf(false) }
     val card = deck.cards.firstOrNull { it.id == selectedCardId }
+    val historyCutoffMillis = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, -(progress.historyDays - 1))
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val recentLessons = progress.sessionHistory.filter { it.completedAtMillis >= historyCutoffMillis }
 
     Scaffold(
         containerColor = BgWarm,
@@ -112,6 +125,115 @@ fun ParentScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("В фокусе: $focusCount · Склад: $warehouseCount")
                     Text("Думаю: $thinkingCount · Супергерой: $superheroCount")
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = CardWhite),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Период истории: ${progress.historyDays} дн.",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        color = TextDark
+                    )
+                    Slider(
+                        value = progress.historyDays.toFloat(),
+                        onValueChange = { onUpdateHistoryDays(it.roundToInt().coerceIn(1, 30)) },
+                        valueRange = 1f..30f,
+                        steps = 28
+                    )
+
+                    val recentLessons = progress.sessionHistory.filter { it.completedAtMillis >= historyCutoffMillis }
+                    val dayFormat = SimpleDateFormat("dd.MM", Locale.getDefault())
+                    val byDay = recentLessons.groupBy {
+                        dayFormat.format(Date(it.completedAtMillis))
+                    }
+                    val totalScreenTime = recentLessons.sumOf { it.screenTimeMillis }
+
+                    Text(
+                        text = "Занятий за ${progress.historyDays} дн.: ${recentLessons.size}",
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark
+                    )
+                    Text(
+                        text = "Экранное время: ${formatScreenTime(totalScreenTime)}",
+                        color = TextMuted
+                    )
+
+                    byDay.forEach { (day, lessons) ->
+                        val dayTime = lessons.sumOf { it.screenTimeMillis }
+                        Text(
+                            text = "$day · занятий: ${lessons.size} · ${formatScreenTime(dayTime)}",
+                            fontSize = 14.sp,
+                            color = TextMuted
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "Последние уроки",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextDark
+            )
+            if (recentLessons.isEmpty()) {
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardWhite),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Нет уроков за выбранный период",
+                        modifier = Modifier.padding(14.dp),
+                        color = TextMuted
+                    )
+                }
+            } else {
+                progress.sessionHistory.filter { it.completedAtMillis >= historyCutoffMillis }.forEach { lesson ->
+                    val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+                        .format(Date(lesson.completedAtMillis))
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardWhite),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = "$date · ${lesson.plannedCardCount} карточек",
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextDark
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Быстро: ${lesson.fastCount} · Долго: ${lesson.slowCount} · Ошибки: ${lesson.wrongCount}",
+                                fontSize = 14.sp,
+                                color = TextMuted
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Экранное время: ${formatScreenTime(lesson.screenTimeMillis)}",
+                                fontSize = 14.sp,
+                                color = TextMuted
+                            )
+                            lesson.problemCard?.let { problem ->
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Проблемная: ${problem.front}",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = TextDark
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -219,6 +341,13 @@ fun ParentScreen(
             }
         )
     }
+}
+
+private fun formatScreenTime(totalMillis: Long): String {
+    val totalSeconds = (totalMillis / 1000L).coerceAtLeast(0L)
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return if (minutes > 0L) "${minutes} мин ${seconds} сек" else "${seconds} сек"
 }
 
 @Composable

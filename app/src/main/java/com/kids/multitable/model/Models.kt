@@ -66,7 +66,34 @@ data class CardProgress(
 data class DeckProgress(
     val orderedCardIds: List<String> = emptyList(),
     val cards: Map<String, CardProgress> = emptyMap(),
-    val totalSessionsCompleted: Int = 0
+    val totalSessionsCompleted: Int = 0,
+    val historyDays: Int = 10,
+    val sessionHistory: List<LessonRecord> = emptyList()
+)
+
+@Serializable
+data class CardLessonResult(
+    val cardId: String,
+    val front: String,
+    val answer: String,
+    val fastAttempts: Int = 0,
+    val slowAttempts: Int = 0,
+    val wrongAttempts: Int = 0
+) {
+    val problemScore: Int
+        get() = wrongAttempts * 10 + slowAttempts
+}
+
+@Serializable
+data class LessonRecord(
+    val id: String,
+    val completedAtMillis: Long,
+    val plannedCardCount: Int,
+    val screenTimeMillis: Long = 0L,
+    val fastCount: Int,
+    val slowCount: Int,
+    val wrongCount: Int,
+    val problemCard: CardLessonResult? = null
 )
 
 @Serializable
