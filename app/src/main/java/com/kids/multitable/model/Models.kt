@@ -28,6 +28,12 @@ enum class WrongAnswerActionId {
 }
 
 @Serializable
+enum class AnswerSubmissionId {
+    BY_LENGTH,
+    BUTTON
+}
+
+@Serializable
 enum class BoxStatus {
     SUPERHERO,
     THINKING,
@@ -50,6 +56,7 @@ data class CardDeck(
     val answerMatcherId: AnswerMatcherId = AnswerMatcherId.EXACT,
     val feedbackStrategyId: FeedbackStrategyId = FeedbackStrategyId.STATIC_TEXT,
     val wrongAnswerActionId: WrongAnswerActionId = WrongAnswerActionId.REVEAL_AND_RETYPE,
+    val answerSubmissionId: AnswerSubmissionId? = null,
     val superheroReviewDays: Int = 7,
     val cards: List<CardDefinition>
 )
@@ -121,5 +128,6 @@ data class PresentedQuestion(
     val answerMatcherId: AnswerMatcherId,
     val feedbackStrategyId: FeedbackStrategyId,
     val wrongAnswerActionId: WrongAnswerActionId,
+    val answerSubmissionId: AnswerSubmissionId,
     val isFromFocus: Boolean
 )

@@ -2,6 +2,7 @@
     "id":  "division",
     "keyboardType":  "NUMERIC",
     "wrongAnswerActionId":  "REVEAL_AND_RETYPE",
+    "answerSubmissionId":  "BY_LENGTH",
     "feedbackStrategyId":  "STATIC_TEXT",
     "cards":  [
                   {

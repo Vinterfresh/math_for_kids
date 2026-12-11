@@ -62,7 +62,7 @@ fun TrainingScreen(
     uiState: TrainingUiState,
     onTextInput: (String) -> Unit,
     onBackspace: () -> Unit,
-    onHintRequested: () -> Unit,
+    onSubmitAnswer: () -> Unit,
     onConfirmAnswer: () -> Unit,
     onStartNewSession: () -> Unit,
     onOpenParentScreen: () -> Unit
@@ -111,9 +111,10 @@ fun TrainingScreen(
                             )
                             CardKeyboard(
                                 keyboardType = question.keyboardType,
+                                answerSubmissionId = question.answerSubmissionId,
                                 onText = onTextInput,
                                 onBackspace = onBackspace,
-                                onHint = onHintRequested,
+                                onSubmit = onSubmitAnswer,
                                 enabled = !uiState.showSuccessFlash,
                                 modifier = Modifier.weight(1f).fillMaxHeight()
                             )
@@ -131,9 +132,10 @@ fun TrainingScreen(
                             )
                             CardKeyboard(
                                 keyboardType = question.keyboardType,
+                                answerSubmissionId = question.answerSubmissionId,
                                 onText = onTextInput,
                                 onBackspace = onBackspace,
-                                onHint = onHintRequested,
+                                onSubmit = onSubmitAnswer,
                                 enabled = !uiState.showSuccessFlash,
                                 modifier = Modifier.weight(1.15f).fillMaxWidth()
                             )

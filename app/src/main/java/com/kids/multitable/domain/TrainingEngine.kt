@@ -2,6 +2,7 @@ package com.kids.multitable.domain
 
 import com.kids.multitable.model.AppSettings
 import com.kids.multitable.model.AnswerMatcherId
+import com.kids.multitable.model.AnswerSubmissionId
 import com.kids.multitable.model.BoxStatus
 import com.kids.multitable.model.CardDeck
 import com.kids.multitable.model.CardDefinition
@@ -108,6 +109,11 @@ object TrainingEngine {
         answerMatcherId = deck.answerMatcherId,
         feedbackStrategyId = deck.feedbackStrategyId,
         wrongAnswerActionId = deck.wrongAnswerActionId,
+        answerSubmissionId = deck.answerSubmissionId ?: when (deck.keyboardType) {
+            com.kids.multitable.model.KeyboardType.NUMERIC -> AnswerSubmissionId.BY_LENGTH
+            com.kids.multitable.model.KeyboardType.GERMAN,
+            com.kids.multitable.model.KeyboardType.ENGLISH -> AnswerSubmissionId.BUTTON
+        },
         isFromFocus = progress.status == BoxStatus.IN_PROGRESS && progress.inActiveFocus
     )
 

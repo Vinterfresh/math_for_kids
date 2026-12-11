@@ -4,7 +4,8 @@
   "keyboardType": "GERMAN",
   "answerMatcherId": "EXACT",
   "feedbackStrategyId": "HIGHLIGHT_DIFFERENCES",
-  "wrongAnswerActionId": "REVEAL_AND_RETYPE",
+  "wrongAnswerActionId": "REVEAL_AND_CONFIRM",
+  "answerSubmissionId": "BUTTON",
   "superheroReviewDays": 1,
   "cards": [
     {"id":"illness_bed","front":"оставаться в постели","answer":"im Bett bleiben","feedbackText":"im Bett bleiben"},

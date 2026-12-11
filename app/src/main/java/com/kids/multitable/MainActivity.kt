@@ -25,6 +25,7 @@ import com.kids.multitable.model.WrongAnswerActionId
 import com.kids.multitable.model.PresentedQuestion
 import com.kids.multitable.model.CardLessonResult
 import com.kids.multitable.model.LessonRecord
+import com.kids.multitable.model.AnswerSubmissionId
 import com.kids.multitable.ui.DeckSelectionScreen
 import com.kids.multitable.ui.MultiTableTheme
 import com.kids.multitable.ui.ParentScreen
@@ -287,42 +288,8 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                fun handleTextInput(text: String) {
-                    val question = trainingState.queue.getOrNull(trainingState.currentIndex) ?: return
-                    val expected = question.answer
-                    val currentInput = if (trainingState.isMemorizeMode) {
-                        trainingState.memorizePracticeInput
-                    } else {
-                        trainingState.userInput
-                    }
-                    val candidate = currentInput + text
-                    if (candidate.length > expected.length) return
-
-                    if (trainingState.isMemorizeMode) {
-                        if (TrainingEngine.matchesAnswer(question, candidate)) {
-                            vibrateSuccess()
-                            trainingState = trainingState.copy(
-                                memorizePracticeInput = candidate,
-                                showSuccessFlash = true
-                            )
-                            lifecycleScope.launch {
-                                delay(350L)
-                                advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = false)
-                            }
-                        } else if (candidate.length == expected.length) {
-                            trainingState = trainingState.copy(memorizePracticeInput = "")
-                        } else {
-                            trainingState = trainingState.copy(memorizePracticeInput = candidate)
-                        }
-                        return
-                    }
-
+                fun submitTypedAnswer(question: PresentedQuestion, candidate: String) {
                     val now = System.currentTimeMillis()
-                    if (currentInput.isEmpty()) firstInputMillis = now
-                    if (candidate.length < expected.length) {
-                        trainingState = trainingState.copy(userInput = candidate)
-                        return
-                    }
                     if (!TrainingEngine.matchesAnswer(question, candidate)) {
                         triggerErrorOrHint(question, incorrectInput = candidate)
                         return
@@ -363,6 +330,67 @@ class MainActivity : ComponentActivity() {
                         delay(380L)
                         advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = firstTry)
                     }
+                }
+
+                fun submitCurrentAnswer() {
+                    val question = trainingState.queue.getOrNull(trainingState.currentIndex) ?: return
+                    if (trainingState.isMemorizeMode) {
+                        val candidate = trainingState.memorizePracticeInput
+                        if (TrainingEngine.matchesAnswer(question, candidate)) {
+                            vibrateSuccess()
+                            trainingState = trainingState.copy(
+                                memorizePracticeInput = candidate,
+                                showSuccessFlash = true
+                            )
+                            lifecycleScope.launch {
+                                delay(350L)
+                                advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = false)
+                            }
+                        } else if (candidate.isNotEmpty()) {
+                            trainingState = trainingState.copy(memorizePracticeInput = "")
+                        }
+                        return
+                    }
+                    if (trainingState.userInput.isEmpty()) return
+                    submitTypedAnswer(question, trainingState.userInput)
+                }
+
+                fun handleTextInput(text: String) {
+                    val question = trainingState.queue.getOrNull(trainingState.currentIndex) ?: return
+                    val expected = question.answer
+                    val currentInput = if (trainingState.isMemorizeMode) {
+                        trainingState.memorizePracticeInput
+                    } else {
+                        trainingState.userInput
+                    }
+                    val candidate = currentInput + text
+                    if (candidate.length > expected.length) return
+
+                    if (trainingState.isMemorizeMode) {
+                        if (question.answerSubmissionId == AnswerSubmissionId.BY_LENGTH) {
+                            if (TrainingEngine.matchesAnswer(question, candidate)) {
+                                submitCurrentAnswer()
+                            } else if (candidate.length == expected.length) {
+                                trainingState = trainingState.copy(memorizePracticeInput = "")
+                            } else {
+                                trainingState = trainingState.copy(memorizePracticeInput = candidate)
+                            }
+                        } else {
+                            trainingState = trainingState.copy(memorizePracticeInput = candidate)
+                        }
+                        return
+                    }
+
+                    if (currentInput.isEmpty()) firstInputMillis = System.currentTimeMillis()
+                    if (question.answerSubmissionId == AnswerSubmissionId.BUTTON) {
+                        trainingState = trainingState.copy(userInput = candidate)
+                        return
+                    }
+                    if (candidate.length < expected.length) {
+                        trainingState = trainingState.copy(userInput = candidate)
+                        return
+                    }
+                    submitTypedAnswer(question, candidate)
                 }
 
                 when {
@@ -446,11 +474,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         },
-                        onHintRequested = {
-                            trainingState.queue.getOrNull(trainingState.currentIndex)?.let {
-                                triggerErrorOrHint(it)
-                            }
-                        },
+                        onSubmitAnswer = ::submitCurrentAnswer,
                         onConfirmAnswer = {
                             advanceToNextQuestion(trainingState.queue, wasFirstTrySuccess = false)
                         },

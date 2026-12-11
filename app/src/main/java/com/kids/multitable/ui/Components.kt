@@ -16,16 +16,25 @@ import com.kids.multitable.model.KeyboardType
 @Composable
 fun CardKeyboard(
     keyboardType: KeyboardType,
+    answerSubmissionId: com.kids.multitable.model.AnswerSubmissionId,
     onText: (String) -> Unit,
     onBackspace: () -> Unit,
-    onHint: () -> Unit,
+    onSubmit: () -> Unit,
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     when (keyboardType) {
-        KeyboardType.NUMERIC -> NumericKeypad(onText, onBackspace, onHint, enabled, modifier)
+        KeyboardType.NUMERIC -> NumericKeypad(onText, onBackspace, enabled, modifier)
         KeyboardType.GERMAN,
-        KeyboardType.ENGLISH -> TextKeypad(keyboardType, onText, onBackspace, onHint, enabled, modifier)
+        KeyboardType.ENGLISH -> TextKeypad(
+            keyboardType,
+            answerSubmissionId,
+            onText,
+            onBackspace,
+            onSubmit,
+            enabled,
+            modifier
+        )
     }
 }
 
@@ -33,7 +42,6 @@ fun CardKeyboard(
 private fun NumericKeypad(
     onText: (String) -> Unit,
     onBackspace: () -> Unit,
-    onHint: () -> Unit,
     enabled: Boolean,
     modifier: Modifier
 ) {
@@ -63,13 +71,7 @@ private fun NumericKeypad(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            KeyboardButton(
-                text = "Подсказка",
-                enabled = enabled,
-                onClick = onHint,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                fontSize = 13.sp
-            )
+            Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
             KeyboardButton(
                 text = "0",
                 enabled = enabled,
@@ -89,9 +91,10 @@ private fun NumericKeypad(
 @Composable
 private fun TextKeypad(
     keyboardType: KeyboardType,
+    answerSubmissionId: com.kids.multitable.model.AnswerSubmissionId,
     onText: (String) -> Unit,
     onBackspace: () -> Unit,
-    onHint: () -> Unit,
+    onSubmit: () -> Unit,
     enabled: Boolean,
     modifier: Modifier
 ) {
@@ -151,13 +154,17 @@ private fun TextKeypad(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            KeyboardButton(
-                text = "Подсказка",
-                enabled = enabled,
-                onClick = onHint,
-                modifier = Modifier.weight(1.2f).fillMaxHeight(),
-                fontSize = 13.sp
-            )
+            if (answerSubmissionId == com.kids.multitable.model.AnswerSubmissionId.BUTTON) {
+                KeyboardButton(
+                    text = "Ответить",
+                    enabled = enabled,
+                    onClick = onSubmit,
+                    modifier = Modifier.weight(1.2f).fillMaxHeight(),
+                    fontSize = 13.sp
+                )
+            } else {
+                Spacer(modifier = Modifier.weight(1.2f).fillMaxHeight())
+            }
             KeyboardButton(
                 text = "Пробел",
                 enabled = enabled,
