@@ -63,6 +63,7 @@ fun TrainingScreen(
     onTextInput: (String) -> Unit,
     onBackspace: () -> Unit,
     onSubmitAnswer: () -> Unit,
+    onEndLesson: () -> Unit,
     onConfirmAnswer: () -> Unit,
     onStartNewSession: () -> Unit,
     onOpenParentScreen: () -> Unit
@@ -74,7 +75,11 @@ fun TrainingScreen(
     Scaffold(
         containerColor = BgWarm,
         topBar = {
-            TopProgressBar(uiState = uiState, onOpenParentScreen = onOpenParentScreen)
+            TopProgressBar(
+                uiState = uiState,
+                onEndLesson = onEndLesson,
+                onOpenParentScreen = onOpenParentScreen
+            )
         }
     ) { padding ->
         Box(
@@ -150,6 +155,7 @@ fun TrainingScreen(
 @Composable
 private fun TopProgressBar(
     uiState: TrainingUiState,
+    onEndLesson: () -> Unit,
     onOpenParentScreen: () -> Unit
 ) {
     val total = uiState.queue.size.coerceAtLeast(1)
@@ -193,6 +199,11 @@ private fun TopProgressBar(
                 color = PrimaryBlue,
                 trackColor = Color(0xFFE2E8F0)
             )
+        }
+        if (!uiState.sessionCompleted) {
+            TextButton(onClick = onEndLesson) {
+                Text("Завершить", color = ErrorAccent)
+            }
         }
         IconButton(
             onClick = onOpenParentScreen,

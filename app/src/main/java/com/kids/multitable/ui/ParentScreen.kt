@@ -207,7 +207,8 @@ fun ParentScreen(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(
-                                text = "$date · ${lesson.plannedCardCount} карточек",
+                                text = "$date · ${lesson.plannedCardCount} карточек" +
+                                    if (lesson.interrupted) " · Прерван" else "",
                                 fontWeight = FontWeight.SemiBold,
                                 color = TextDark
                             )

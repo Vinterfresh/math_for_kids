@@ -76,7 +76,29 @@ data class DeckProgress(
     val cards: Map<String, CardProgress> = emptyMap(),
     val totalSessionsCompleted: Int = 0,
     val historyDays: Int = 10,
-    val sessionHistory: List<LessonRecord> = emptyList()
+    val sessionHistory: List<LessonRecord> = emptyList(),
+    val activeLesson: ActiveLessonSnapshot? = null
+)
+
+@Serializable
+data class ActiveLessonSnapshot(
+    val deckId: String,
+    val cardIds: List<String>,
+    val currentIndex: Int = 0,
+    val totalCorrectFirstTry: Int = 0,
+    val fastCount: Int = 0,
+    val slowCount: Int = 0,
+    val wrongCount: Int = 0,
+    val cardResults: Map<String, CardLessonResult> = emptyMap(),
+    val failedCardIds: Set<String> = emptySet(),
+    val screenTimeMillis: Long = 0L,
+    val userInput: String = "",
+    val isMemorizeMode: Boolean = false,
+    val memorizePracticeInput: String = "",
+    val wrongInput: String = "",
+    val showErrorFeedback: Boolean = false,
+    val showAnswerConfirmation: Boolean = false,
+    val startedAtMillis: Long
 )
 
 @Serializable
@@ -101,6 +123,7 @@ data class LessonRecord(
     val fastCount: Int,
     val slowCount: Int,
     val wrongCount: Int,
+    val interrupted: Boolean = false,
     val problemCard: CardLessonResult? = null
 )
 
