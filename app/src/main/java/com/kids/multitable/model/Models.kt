@@ -50,6 +50,7 @@ data class CardDeck(
     val answerMatcherId: AnswerMatcherId = AnswerMatcherId.EXACT,
     val feedbackStrategyId: FeedbackStrategyId = FeedbackStrategyId.STATIC_TEXT,
     val wrongAnswerActionId: WrongAnswerActionId = WrongAnswerActionId.REVEAL_AND_RETYPE,
+    val superheroReviewDays: Int = 7,
     val cards: List<CardDefinition>
 )
 

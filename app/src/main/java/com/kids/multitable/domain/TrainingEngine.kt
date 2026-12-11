@@ -11,8 +11,6 @@ import com.kids.multitable.model.PresentedQuestion
 import kotlin.random.Random
 
 object TrainingEngine {
-    private const val SEVEN_DAYS_MILLIS = 7L * 24 * 60 * 60 * 1000L
-
     fun buildSessionQueue(
         deck: CardDeck,
         progress: DeckProgress,
@@ -30,8 +28,11 @@ object TrainingEngine {
         val superheroPool = deck.cards.filter {
             (progress.cards[it.id] ?: CardProgress()).status == BoxStatus.SUPERHERO
         }
+        val superheroReviewMillis =
+            deck.superheroReviewDays.coerceIn(1, 30) * 24L * 60L * 60L * 1000L
         val dueSuperheroes = superheroPool.filter {
-            nowMillis - (progress.cards[it.id]?.lastReviewedMillis ?: 0L) >= SEVEN_DAYS_MILLIS
+            val lastReviewedMillis = progress.cards[it.id]?.lastReviewedMillis ?: 0L
+            nowMillis - lastReviewedMillis >= superheroReviewMillis
         }
 
         val sandwichPattern = listOf(false, true, false, false, true)

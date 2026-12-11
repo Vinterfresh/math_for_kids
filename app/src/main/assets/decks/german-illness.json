@@ -1,0 +1,29 @@
+{
+  "id": "german-illness",
+  "title": "Немецкий: болезни",
+  "keyboardType": "GERMAN",
+  "answerMatcherId": "EXACT",
+  "feedbackStrategyId": "HIGHLIGHT_DIFFERENCES",
+  "wrongAnswerActionId": "REVEAL_AND_RETYPE",
+  "superheroReviewDays": 1,
+  "cards": [
+    {"id":"illness_bed","front":"оставаться в постели","answer":"im Bett bleiben","feedbackText":"im Bett bleiben"},
+    {"id":"illness_tea","front":"пить много чая с лимоном","answer":"viel Tee mit Zitrone trinken","feedbackText":"viel Tee mit Zitrone trinken"},
+    {"id":"illness_cough_syrup","front":"принимать сироп от кашля","answer":"Hustensaft nehmen","feedbackText":"Hustensaft nehmen"},
+    {"id":"illness_fever","front":"измерять температуру","answer":"Fieber messen","feedbackText":"Fieber messen"},
+    {"id":"illness_nose","front":"сморкаться","answer":"die Nase putzen","feedbackText":"die Nase putzen"},
+    {"id":"illness_eyes","front":"закрывать глаза","answer":"die Augen zumachen","feedbackText":"die Augen zumachen"},
+    {"id":"illness_pain_tablets","front":"принимать обезболивающие таблетки","answer":"Schmerztabletten nehmen","feedbackText":"Schmerztabletten nehmen"},
+    {"id":"illness_tablet","front":"принять таблетку","answer":"eine Tablette nehmen","feedbackText":"eine Tablette nehmen"},
+    {"id":"illness_back","front":"держать спину в тепле","answer":"den Rücken warm halten","feedbackText":"den Rücken warm halten"},
+    {"id":"illness_ears","front":"держать уши в тепле","answer":"die Ohren warm halten","feedbackText":"die Ohren warm halten"},
+    {"id":"illness_vitamin_c","front":"принимать витамин C","answer":"Vitamin C nehmen","feedbackText":"Vitamin C nehmen"},
+    {"id":"illness_injection","front":"получить укол","answer":"eine Spritze bekommen","feedbackText":"eine Spritze bekommen"},
+    {"id":"illness_slow_walk","front":"ходить медленно","answer":"langsam gehen","feedbackText":"langsam gehen"},
+    {"id":"illness_cough_candy","front":"принимать леденцы от кашля","answer":"Hustenbonbons nehmen","feedbackText":"Hustenbonbons nehmen"},
+    {"id":"illness_chamomile","front":"пить ромашковый чай","answer":"Kamillentee trinken","feedbackText":"Kamillentee trinken"},
+    {"id":"illness_fruits","front":"есть фрукты и овощи","answer":"Obst und Gemüse essen","feedbackText":"Obst und Gemüse essen"},
+    {"id":"illness_fresh_air","front":"выходить на свежий воздух","answer":"an die frische Luft gehen","feedbackText":"an die frische Luft gehen"},
+    {"id":"illness_sleep","front":"много спать","answer":"viel schlafen","feedbackText":"viel schlafen"}
+  ]
+}

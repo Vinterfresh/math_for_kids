@@ -137,6 +137,9 @@ class StorageRepository(context: Context) {
     private fun validateDeck(deck: CardDeck) {
         require(deck.id.isNotBlank()) { "Deck ID must not be blank" }
         require(deck.title.isNotBlank()) { "Deck title must not be blank: ${deck.id}" }
+        require(deck.superheroReviewDays in 1..30) {
+            "Superhero review period must be from 1 to 30 days: ${deck.id}"
+        }
         require(deck.cards.isNotEmpty()) { "Deck must contain cards: ${deck.id}" }
         require(deck.cards.all { it.id.isNotBlank() && it.front.isNotBlank() && it.answer.isNotBlank() }) {
             "Cards must have non-blank IDs, fronts, and answers: ${deck.id}"
