@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
                     return TrainingUiState(
                         deckTitle = deck.title,
                         queue = queue,
-                        plannedCardCount = state.settings.sessionLength.coerceAtLeast(1),
+                        plannedCardCount = queue.size,
                         superheroCount = progress.cards.values.count { it.status == BoxStatus.SUPERHERO },
                         thinkingCount = progress.cards.values.count { it.status == BoxStatus.THINKING },
                         focusCount = progress.cards.values.count {
@@ -269,15 +269,7 @@ class MainActivity : ComponentActivity() {
                     )
                     failedCardIdsInSession = failedCardIdsInSession + question.cardId
 
-                    val definition = deck.cards.first { it.id == question.cardId }
-                    val currentProgress = getProgress(appState, deck).cards[question.cardId] ?: CardProgress()
-                    val updatedQueue = trainingState.queue.toMutableList()
-                    val repeatQuestion = TrainingEngine.toQuestion(definition, currentProgress, deck)
-                    val insertPosition = (trainingState.currentIndex + 3).coerceAtMost(updatedQueue.size)
-                    updatedQueue.add(insertPosition, repeatQuestion)
-
                     trainingState = trainingState.copy(
-                        queue = updatedQueue,
                         userInput = "",
                         isMemorizeMode = question.wrongAnswerActionId != WrongAnswerActionId.RETRY_INPUT,
                         memorizePracticeInput = "",

@@ -18,7 +18,7 @@ object TrainingEngine {
         settings: AppSettings,
         nowMillis: Long = System.currentTimeMillis()
     ): List<PresentedQuestion> {
-        val total = settings.sessionLength.coerceAtLeast(1)
+        val total = settings.sessionLength.coerceAtLeast(1).coerceAtMost(deck.cards.size)
         val focusPool = deck.cards.filter {
             val cardProgress = progress.cards[it.id] ?: CardProgress()
             cardProgress.status == BoxStatus.IN_PROGRESS && cardProgress.inActiveFocus
@@ -39,33 +39,29 @@ object TrainingEngine {
         val sandwichPattern = listOf(false, true, false, false, true)
         val result = mutableListOf<PresentedQuestion>()
         val shuffledFocus = focusPool.shuffled().toMutableList()
-        var focusIdx = 0
         var lastCardId: String? = null
+        val remainingCardIds = deck.cards.map { it.id }.toMutableSet()
 
         repeat(total) { step ->
+            val availableFocus = shuffledFocus.filter { it.id in remainingCardIds }
             val wantFocus = sandwichPattern[step % sandwichPattern.size] && shuffledFocus.isNotEmpty()
-            val chosen = if (wantFocus) {
-                if (focusIdx >= shuffledFocus.size) {
-                    shuffledFocus.shuffle()
-                    focusIdx = 0
-                }
-                val candidate = shuffledFocus[focusIdx++]
-                if (candidate.id == lastCardId && shuffledFocus.size > 1) {
-                    shuffledFocus.firstOrNull { it.id != lastCardId } ?: candidate
-                } else {
-                    candidate
-                }
+            val chosen = if (wantFocus && availableFocus.isNotEmpty()) {
+                val candidatePool = availableFocus.filter { it.id != lastCardId }.ifEmpty { availableFocus }
+                candidatePool.random()
             } else {
-                pickOtherCard(
+                val chosenOther = pickOtherCard(
                     deck = deck,
                     thinkingPool = thinkingPool,
                     dueSuperheroes = dueSuperheroes,
                     superheroPool = superheroPool,
                     focusPool = focusPool,
-                    excludeId = lastCardId
+                    excludeId = lastCardId,
+                    availableIds = remainingCardIds
                 )
+                chosenOther
             }
 
+            remainingCardIds.remove(chosen.id)
             lastCardId = chosen.id
             result += toQuestion(
                 card = chosen,
@@ -75,14 +71,14 @@ object TrainingEngine {
         }
         return result
     }
-
     private fun pickOtherCard(
         deck: CardDeck,
         thinkingPool: List<CardDefinition>,
         dueSuperheroes: List<CardDefinition>,
         superheroPool: List<CardDefinition>,
         focusPool: List<CardDefinition>,
-        excludeId: String?
+        excludeId: String?,
+        availableIds: Set<String>
     ): CardDefinition {
         val pool = when {
             dueSuperheroes.isNotEmpty() && Random.nextFloat() < 0.35f -> dueSuperheroes
@@ -92,8 +88,13 @@ object TrainingEngine {
             focusPool.isNotEmpty() -> focusPool
             else -> deck.cards
         }
-        val filtered = pool.filter { it.id != excludeId }
-        return (filtered.ifEmpty { pool }).random()
+        val availablePool = pool.filter { it.id in availableIds }
+        val filtered = availablePool.filter { it.id != excludeId }.ifEmpty { availablePool }
+        val deckFiltered = filtered.ifEmpty {
+            deck.cards.filter { it.id in availableIds && it.id != excludeId }
+                .ifEmpty { deck.cards.filter { it.id in availableIds }.ifEmpty { deck.cards } }
+        }
+        return deckFiltered.random()
     }
 
     fun toQuestion(
